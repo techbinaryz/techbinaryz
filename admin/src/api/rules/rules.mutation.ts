@@ -19,6 +19,11 @@ export interface CreateRuleRequest {
   category?: string;
   priority?: number;
   active?: boolean;
+  rule_number?: string;
+  is_active?: boolean;
+  is_mandatory?: boolean;
+  display_order?: number;
+  effective_date?: string;
 }
 
 export interface UpdateRuleRequest extends Partial<CreateRuleRequest> {

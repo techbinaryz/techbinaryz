@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -11,6 +12,7 @@ import { getErrorMessage } from "@/lib/auth-api";
 import { toast } from "sonner";
 
 export function AdminLoginForm() {
+  const router = useRouter();
   const [step, setStep] = useState<"credentials" | "otp">("credentials");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,12 +29,22 @@ export function AdminLoginForm() {
       return;
     }
 
-    try {
-      await sendOtpMutation.mutateAsync({ email, password });
-      setStep("otp");
-    } catch (error) {
-      console.error("Send OTP error:", error);
-    }
+    console.log("Sending OTP to:", email);
+
+    sendOtpMutation.mutate(
+      { email, password },
+      {
+        onSuccess: (data) => {
+          console.log("OTP send success:", data);
+          toast.success(data.message || "OTP sent to your email");
+          setStep("otp");
+        },
+        onError: (error: Error) => {
+          console.error("OTP send error:", error);
+          toast.error(error.message || "Failed to send OTP");
+        },
+      }
+    );
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -48,11 +60,22 @@ export function AdminLoginForm() {
       return;
     }
 
-    try {
-      await loginMutation.mutateAsync({ email, otp });
-    } catch (error) {
-      console.error("Login error:", error);
-    }
+    loginMutation.mutate(
+      { email, otp },
+      {
+        onSuccess: (data) => {
+          toast.success(data.message || "Login successful");
+          // Redirect to dashboard after successful login
+          setTimeout(() => {
+            router.navigate({ to: "/" });
+          }, 500);
+        },
+        onError: (error: Error) => {
+          toast.error(error.message || "Login failed");
+          setOtp("");
+        },
+      }
+    );
   };
 
   const handleBack = () => {

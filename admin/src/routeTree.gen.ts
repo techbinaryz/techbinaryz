@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as RulesRouteImport } from './routes/rules'
 import { Route as TimelinesRouteImport } from './routes/timelines'
 import { Route as WrittooRouteImport } from './routes/writtoo'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as RulesIdRouteImport } from './routes/rules.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +39,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RulesRoute = RulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimelinesRoute = TimelinesRouteImport.update({
   id: '/timelines',
   path: '/timelines',
@@ -52,24 +59,33 @@ const ProjectsIdRoute = ProjectsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ProjectsRoute,
 } as any)
+const RulesIdRoute = RulesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => RulesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/login': typeof LoginRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/rules': typeof RulesRouteWithChildren
   '/timelines': typeof TimelinesRoute
   '/writtoo': typeof WrittooRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/rules/$id': typeof RulesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/login': typeof LoginRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/rules': typeof RulesRouteWithChildren
   '/timelines': typeof TimelinesRoute
   '/writtoo': typeof WrittooRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/rules/$id': typeof RulesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +93,11 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRoute
   '/login': typeof LoginRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/rules': typeof RulesRouteWithChildren
   '/timelines': typeof TimelinesRoute
   '/writtoo': typeof WrittooRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/rules/$id': typeof RulesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +106,33 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/login'
     | '/projects'
+    | '/rules'
     | '/timelines'
     | '/writtoo'
     | '/projects/$id'
+    | '/rules/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/analytics'
     | '/login'
     | '/projects'
+    | '/rules'
     | '/timelines'
     | '/writtoo'
     | '/projects/$id'
+    | '/rules/$id'
   id:
     | '__root__'
     | '/'
     | '/analytics'
     | '/login'
     | '/projects'
+    | '/rules'
     | '/timelines'
     | '/writtoo'
     | '/projects/$id'
+    | '/rules/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,6 +140,7 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   LoginRoute: typeof LoginRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
+  RulesRoute: typeof RulesRouteWithChildren
   TimelinesRoute: typeof TimelinesRoute
   WrittooRoute: typeof WrittooRoute
 }
@@ -150,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rules': {
+      id: '/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof RulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/timelines': {
       id: '/timelines'
       path: '/timelines'
@@ -171,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdRouteImport
       parentRoute: typeof ProjectsRoute
     }
+    '/rules/$id': {
+      id: '/rules/$id'
+      path: '/$id'
+      fullPath: '/rules/$id'
+      preLoaderRoute: typeof RulesIdRouteImport
+      parentRoute: typeof RulesRoute
+    }
   }
 }
 
@@ -186,11 +225,22 @@ const ProjectsRouteWithChildren = ProjectsRoute._addFileChildren(
   ProjectsRouteChildren,
 )
 
+interface RulesRouteChildren {
+  RulesIdRoute: typeof RulesIdRoute
+}
+
+const RulesRouteChildren: RulesRouteChildren = {
+  RulesIdRoute: RulesIdRoute,
+}
+
+const RulesRouteWithChildren = RulesRoute._addFileChildren(RulesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
   LoginRoute: LoginRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
+  RulesRoute: RulesRouteWithChildren,
   TimelinesRoute: TimelinesRoute,
   WrittooRoute: WrittooRoute,
 }

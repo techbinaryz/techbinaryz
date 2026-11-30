@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authKeys, type AuthUser } from './auth.query';
 import { authStorage } from '../../lib/auth-storage';
+import { apiFetch } from '@/lib/api-client';
 
 // API Response Type
 interface ApiResponse<T> {
@@ -20,16 +21,18 @@ export interface LoginRequest {
 }
 
 export interface RegisterRequest {
-  first_name: string;
-  last_name: string;
+  full_name: string;
   email: string;
+  phone: string;
+  gender: string;
+  occupation: string;
   password: string;
-  password_confirmation: string;
+  otp: string;
 }
 
 export interface SendOtpRequest {
   email: string;
-  password: string;
+  password?: string; // Optional for registration flow
 }
 
 export interface VerifyOtpRequest {
@@ -99,27 +102,8 @@ export interface LogoutResponse {
 // API Helper Functions
 // ============================================================================
 
-const authFetch = async <T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> => {
-  const response = await fetch(endpoint, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Request failed');
-  }
-
-  return data;
-};
+// Using centralized API client from lib/api-client.ts
+// No need to define authFetch here anymore
 
 // ============================================================================
 // Auth Mutations
@@ -134,7 +118,7 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: (data: LoginRequest) =>
-      authFetch<LoginResponse>('/api/auth/login', {
+      apiFetch<LoginResponse>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -164,7 +148,7 @@ export function useRegister() {
 
   return useMutation({
     mutationFn: (data: RegisterRequest) =>
-      authFetch<RegisterResponse>('/api/auth/register', {
+      apiFetch<RegisterResponse>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -182,7 +166,7 @@ export function useRegister() {
 export function useSendOtp() {
   return useMutation({
     mutationFn: (data: SendOtpRequest) =>
-      authFetch<SendOtpResponse>('/api/auth/send-otp', {
+      apiFetch<SendOtpResponse>('/api/auth/send-otp', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -198,7 +182,7 @@ export function useVerifyOtp() {
 
   return useMutation({
     mutationFn: (data: VerifyOtpRequest) =>
-      authFetch<VerifyOtpResponse>('/api/auth/verify-otp', {
+      apiFetch<VerifyOtpResponse>('/api/auth/verify-otp', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -228,7 +212,7 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: () =>
-      authFetch<LogoutResponse>('/api/auth/logout', {
+      apiFetch<LogoutResponse>('/api/auth/logout', {
         method: 'POST',
       }),
     onSuccess: () => {
@@ -252,7 +236,7 @@ export function useLogout() {
 export function useForgotPassword() {
   return useMutation({
     mutationFn: (data: ForgotPasswordRequest) =>
-      authFetch<ApiResponse<null>>('/api/auth/forgot-password', {
+      apiFetch<ApiResponse<null>>('/api/auth/forgot-password', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -266,7 +250,7 @@ export function useForgotPassword() {
 export function useResetPassword() {
   return useMutation({
     mutationFn: (data: ResetPasswordRequest) =>
-      authFetch<ApiResponse<null>>('/api/auth/reset-password', {
+      apiFetch<ApiResponse<null>>('/api/auth/reset-password', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -280,7 +264,7 @@ export function useResetPassword() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: (data: ChangePasswordRequest) =>
-      authFetch<ApiResponse<null>>('/api/auth/change-password', {
+      apiFetch<ApiResponse<null>>('/api/auth/change-password', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -296,7 +280,7 @@ export function useUpdateProfile() {
 
   return useMutation({
     mutationFn: (data: UpdateProfileRequest) =>
-      authFetch<ApiResponse<AuthUser>>('/api/auth/profile', {
+      apiFetch<ApiResponse<AuthUser>>('/api/auth/profile', {
         method: 'PATCH',
         body: JSON.stringify(data),
       }),
@@ -315,7 +299,7 @@ export function useUpdateProfile() {
 export function useRefreshToken() {
   return useMutation({
     mutationFn: () =>
-      authFetch<{ access_token: string; refresh_token: string }>(
+      apiFetch<{ access_token: string; refresh_token: string }>(
         '/api/auth/refresh',
         {
           method: 'POST',

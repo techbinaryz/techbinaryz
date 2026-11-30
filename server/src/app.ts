@@ -49,14 +49,14 @@ export async function buildApp() {
   // Connect to database
   await connectDatabase();
 
-  // Register routes
-  await fastify.register(authRoutes);
-  await fastify.register(feedbackRoutes);
-  await fastify.register(faqRoutes);
-  await fastify.register(partnerRoutes);
-  await fastify.register(rulesRoutes);
-  await fastify.register(projectsRoutes);
-  await fastify.register(servicesRoutes);
+  // Register routes with /api prefix
+  await fastify.register(authRoutes, { prefix: '/api' });
+  await fastify.register(feedbackRoutes, { prefix: '/api' });
+  await fastify.register(faqRoutes, { prefix: '/api' });
+  await fastify.register(partnerRoutes, { prefix: '/api' });
+  await fastify.register(rulesRoutes, { prefix: '/api' });
+  await fastify.register(projectsRoutes, { prefix: '/api' });
+  await fastify.register(servicesRoutes, { prefix: '/api' });
 
   // Health check route
   fastify.get("/health", async () => {

@@ -69,8 +69,8 @@ export default function SigninForm() {
       full_name: "",
       email: "",
       phone: "",
-      gender: undefined,
-      occupation: undefined,
+      gender: "" as any,
+      occupation: "" as any,
       password: "",
       confirmPassword: "",
     },
@@ -152,6 +152,9 @@ export default function SigninForm() {
       {
         onSuccess: () => {
           toast("Account created successfully! Redirecting...", "success");
+          setTimeout(() => {
+            router.push("/login");
+          }, 1500);
         },
         onError: (error) => {
           toast(`Registration failed: ${getErrorMessage(error)}`, "error");
@@ -265,7 +268,7 @@ export default function SigninForm() {
                           name="gender"
                           control={control}
                           render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value || undefined}>
                               <SelectTrigger className={`w-full ${errors.gender ? "border-red-400" : ""}`}>
                                 <SelectValue placeholder="Select" />
                               </SelectTrigger>
@@ -289,7 +292,7 @@ export default function SigninForm() {
                           name="occupation"
                           control={control}
                           render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value || undefined}>
                               <SelectTrigger className={`w-full ${errors.occupation ? "border-red-400" : ""}`}>
                                 <SelectValue placeholder="Select" />
                               </SelectTrigger>

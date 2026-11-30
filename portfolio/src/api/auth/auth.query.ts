@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { authStorage } from '@/lib/auth-storage';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const authKeys = {
@@ -43,13 +44,7 @@ export function useAuthSession() {
   return useQuery({
     queryKey: authKeys.session(),
     queryFn: async () => {
-      const response = await fetch('/api/auth/session', {
-        credentials: 'include', // Include cookies
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch session');
-      }
-      return response.json() as Promise<ApiResponse<AuthSession>>;
+      return apiFetch<ApiResponse<AuthSession>>('/api/auth/session');
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: false,
@@ -64,13 +59,7 @@ export function useAuthProfile() {
   return useQuery({
     queryKey: authKeys.profile(),
     queryFn: async () => {
-      const response = await fetch('/api/auth/profile', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch profile');
-      }
-      return response.json() as Promise<ApiResponse<AuthUser>>;
+      return apiFetch<ApiResponse<AuthUser>>('/api/auth/profile');
     },
     staleTime: 10 * 60 * 1000, // 10 minutes
     retry: false,
@@ -85,13 +74,7 @@ export function useAuthCheck() {
   return useQuery({
     queryKey: [...authKeys.all, 'check'],
     queryFn: async () => {
-      const response = await fetch('/api/auth/check', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        return { authenticated: false };
-      }
-      return response.json() as Promise<{ authenticated: boolean }>;
+      return apiFetch<{ authenticated: boolean }>('/api/auth/check').catch(() => ({ authenticated: false }));
     },
     staleTime: 2 * 60 * 1000, // 2 minutes
     retry: false,

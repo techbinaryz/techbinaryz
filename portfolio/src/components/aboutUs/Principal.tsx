@@ -2,8 +2,41 @@
 
 import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
 import { pillarsData } from "@/data/About-Us.data";
+import { useRules } from "@/api/service/rules.query";
+import {
+  ShieldCheck,
+  Layers,
+  FileCheck2,
+  Lock,
+  Rocket,
+  Box,
+} from "lucide-react";
+
+// Icon mapping based on category
+const iconMap: Record<string, React.ComponentType> = {
+  security: ShieldCheck,
+  general: Layers,
+  user_conduct: FileCheck2,
+  privacy: Lock,
+  content: Rocket,
+  other: Box,
+};
+
+// Grid position mapping (you can customize this based on display_order)
+const gridClassMap: Record<number, string> = {
+  0: "lg:row-start-1 lg:row-end-4 lg:col-start-2 lg:col-end-3",
+  1: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
+  2: "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4",
+  3: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
+  4: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
+};
 
 export default function Principal() {
+  const { data: rulesResponse, isLoading, isError } = useRules();
+
+  const rules = rulesResponse?.data || [];
+  const shouldUseStaticData = isLoading || isError || rules.length === 0;
+
   return (
     <section className="py-20 md:py-28 px-4 sm:px-6 md:px-16 w-full bg-fine-check">
       <div className="2xl:max-w-7xl mx-auto text-center">
@@ -16,17 +49,38 @@ export default function Principal() {
         </p>
 
         <BentoGrid className="text-left w-full mx-auto max-w-5xl lg:grid-rows-3">
-          {pillarsData.features.map((feature, id) => (
-            <BentoCard
-              key={id}
-              name={feature.title}
-              description={feature.description}
-              Icon={feature.icon}
-              className={feature.className}
-              cta={feature.cta}
-              href="#"
-            />
-          ))}
+          {shouldUseStaticData ? 
+            pillarsData.features.map((feature, id) => (
+                <BentoCard
+                  key={id}
+                  name={feature.title}
+                  description={feature.description}
+                  Icon={feature.icon}
+                  className={feature.className}
+                  cta={feature.cta}
+                  href="#"
+                />
+              ))
+            : // Render dynamic data from API
+              rules
+                .filter((rule) => rule.is_active)
+                .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
+                .map((rule, index) => {
+                  const Icon = iconMap[rule.category || "other"] || Box;
+                  const className = gridClassMap[index] || "";
+
+                  return (
+                    <BentoCard
+                      key={rule._id}
+                      name={rule.title}
+                      description={rule.description}
+                      Icon={Icon}
+                      className={className}
+                      cta="Learn more"
+                      href={`#rule-${rule._id}`}
+                    />
+                  );
+                })}
         </BentoGrid>
       </div>
     </section>

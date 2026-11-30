@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const ruleKeys = {
@@ -24,6 +25,12 @@ export interface Rule {
   category?: string;
   priority?: number;
   active?: boolean;
+  rule_number?: string;
+  is_active?: boolean;
+  is_mandatory?: boolean;
+  display_order?: number;
+  effective_date?: string;
+  last_modified_by?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -33,13 +40,7 @@ export function useRules() {
   return useQuery({
     queryKey: ruleKeys.lists(),
     queryFn: async () => {
-      const response = await fetch('/api/rules', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch rules');
-      }
-      return response.json() as Promise<ApiResponse<Rule[]>>;
+      return apiFetch<ApiResponse<Rule[]>>('/api/rules');
     },
   });
 }
@@ -49,13 +50,7 @@ export function useRule(id: string) {
   return useQuery({
     queryKey: ruleKeys.detail(id),
     queryFn: async () => {
-      const response = await fetch(`/api/rules/${id}`, {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch rule');
-      }
-      return response.json() as Promise<ApiResponse<Rule>>;
+      return apiFetch<ApiResponse<Rule>>(`/api/rules/${id}`);
     },
     enabled: !!id,
   });
