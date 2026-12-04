@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ruleKeys, type Rule } from './rules.query';
+import { apiFetch } from '@/lib/api-client';
 
 // API Response Type
 interface ApiResponse<T> {
@@ -34,27 +35,8 @@ export interface UpdateRuleRequest extends Partial<CreateRuleRequest> {
 // API Helper Functions
 // ============================================================================
 
-const ruleFetch = async <T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> => {
-  const response = await fetch(endpoint, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Request failed');
-  }
-
-  return data;
-};
+// Using centralized API client from lib/api-client.ts
+// No need to define ruleFetch here anymore
 
 // ============================================================================
 // Rule Mutations
@@ -69,7 +51,7 @@ export function useCreateRule() {
 
   return useMutation({
     mutationFn: (data: CreateRuleRequest) =>
-      ruleFetch<ApiResponse<Rule>>('/api/rules', {
+      apiFetch<ApiResponse<Rule>>('/api/rules', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -89,7 +71,7 @@ export function useUpdateRule() {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateRuleRequest }) =>
-      ruleFetch<ApiResponse<Rule>>(`/api/rules/${id}`, {
+      apiFetch<ApiResponse<Rule>>(`/api/rules/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
       }),
@@ -110,7 +92,7 @@ export function useDeleteRule() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      ruleFetch<ApiResponse<null>>(`/api/rules/${id}`, {
+      apiFetch<ApiResponse<null>>(`/api/rules/${id}`, {
         method: 'DELETE',
       }),
     onSuccess: () => {

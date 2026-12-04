@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const ruleKeys = {
@@ -39,11 +40,7 @@ export function useRules() {
   return useQuery({
     queryKey: ruleKeys.lists(),
     queryFn: async () => {
-      const response = await fetch('/api/portfolio/rules');
-      if (!response.ok) {
-        throw new Error('Failed to fetch rules');
-      }
-      return response.json() as Promise<ApiResponse<Rule[]>>;
+      return apiFetch<ApiResponse<Rule[]>>('/api/rules');
     },
   });
 }
@@ -53,11 +50,7 @@ export function useRule(id: string) {
   return useQuery({
     queryKey: ruleKeys.detail(id),
     queryFn: async () => {
-      const response = await fetch(`/api/portfolio/rules/${id}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch rule');
-      }
-      return response.json() as Promise<ApiResponse<Rule>>;
+      return apiFetch<ApiResponse<Rule>>(`/api/rules/${id}`);
     },
     enabled: !!id,
   });

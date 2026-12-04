@@ -26,15 +26,20 @@ import { toast } from "sonner";
 
 interface RuleListProps {
   rules: Rule[];
+  onEdit?: (id: string) => void;
 }
 
-export function RuleList({ rules }: RuleListProps) {
+export function RuleList({ rules, onEdit }: RuleListProps) {
   const navigate = useNavigate();
   const deleteMutation = useDeleteRule();
   const [deletingRule, setDeletingRule] = useState<Rule | null>(null);
 
   const handleEdit = (rule: Rule) => {
-    navigate({ to: '/rules/$id', params: { id: rule._id } });
+    if (onEdit) {
+      onEdit(rule._id);
+    } else {
+      navigate({ to: '/rules/$id', params: { id: rule._id } });
+    }
   };
 
   const handleDelete = async () => {

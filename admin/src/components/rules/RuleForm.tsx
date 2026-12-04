@@ -39,7 +39,7 @@ export function RuleForm({ rule: ruleProp, ruleId, onSuccess, onCancel }: RuleFo
   const updateMutation = useUpdateRule();
   
   // Fetch rule if ruleId is provided
-  const { data: ruleResponse, isLoading: isLoadingRule } = useRule(ruleId || '');
+  const { data: ruleResponse, isLoading: isLoadingRule } = useRule(ruleId ?? '');
   const rule = ruleProp || ruleResponse?.data;
   const isEditing = !!rule;
 
@@ -48,6 +48,7 @@ export function RuleForm({ rule: ruleProp, ruleId, onSuccess, onCancel }: RuleFo
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<CreateRuleRequest>({
     defaultValues: {
@@ -74,19 +75,28 @@ export function RuleForm({ rule: ruleProp, ruleId, onSuccess, onCancel }: RuleFo
   }, [rule, setValue]);
 
   const onSubmit = async (data: CreateRuleRequest) => {
+    console.log('Form submitted with data:', data);
+    
     try {
       if (isEditing && rule) {
-        await updateMutation.mutateAsync({
+        console.log('Updating rule:', rule._id);
+        const result = await updateMutation.mutateAsync({
           id: rule._id,
           data,
         });
+        console.log('Update result:', result);
         toast.success("Principle updated successfully");
       } else {
-        await createMutation.mutateAsync(data);
+        console.log('Creating new rule...');
+        const result = await createMutation.mutateAsync(data);
+        console.log('Create result:', result);
         toast.success("Principle created successfully");
+        // Reset form after creating new principle
+        reset();
       }
       onSuccess?.();
     } catch (error) {
+      console.error('Form submission error:', error);
       toast.error(error instanceof Error ? error.message : "Something went wrong");
     }
   };
@@ -139,7 +149,7 @@ export function RuleForm({ rule: ruleProp, ruleId, onSuccess, onCancel }: RuleFo
         <Label htmlFor="category">Category</Label>
         <Select
           value={categoryValue ?? undefined}
-          onValueChange={(value) => setValue("category", value)}
+          onValueChange={(value) => setValue("category", value as any)}
         >
           <SelectTrigger id="category">
             <SelectValue placeholder="Select a category" />
