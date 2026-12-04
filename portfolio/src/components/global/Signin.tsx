@@ -69,8 +69,8 @@ export default function SigninForm() {
       full_name: "",
       email: "",
       phone: "",
-      gender: "" as any,
-      occupation: "" as any,
+      gender: undefined,
+      occupation: undefined,
       password: "",
       confirmPassword: "",
     },
@@ -268,7 +268,7 @@ export default function SigninForm() {
                           name="gender"
                           control={control}
                           render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value || undefined}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                               <SelectTrigger className={`w-full ${errors.gender ? "border-red-400" : ""}`}>
                                 <SelectValue placeholder="Select" />
                               </SelectTrigger>
@@ -292,7 +292,7 @@ export default function SigninForm() {
                           name="occupation"
                           control={control}
                           render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value || undefined}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                               <SelectTrigger className={`w-full ${errors.occupation ? "border-red-400" : ""}`}>
                                 <SelectValue placeholder="Select" />
                               </SelectTrigger>
