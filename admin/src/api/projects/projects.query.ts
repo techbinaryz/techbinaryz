@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const projectKeys = {
@@ -33,6 +34,7 @@ export interface Project {
   title: string;
   description: string;
   short_description?: string;
+  features?: string[];
   category?: ProjectCategory;
   status?: ProjectStatus;
   technologies?: string[];
@@ -57,13 +59,7 @@ export function useProjects() {
   return useQuery({
     queryKey: projectKeys.lists(),
     queryFn: async () => {
-      const response = await fetch('/api/projects', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch projects');
-      }
-      return response.json() as Promise<ApiResponse<Project[]>>;
+      return apiFetch<ApiResponse<Project[]>>('/api/projects?limit=1000');
     },
   });
 }
@@ -73,13 +69,7 @@ export function useProject(id: string) {
   return useQuery({
     queryKey: projectKeys.detail(id),
     queryFn: async () => {
-      const response = await fetch(`/api/projects/${id}`, {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch project');
-      }
-      return response.json() as Promise<ApiResponse<Project>>;
+      return apiFetch<ApiResponse<Project>>(`/api/projects/${id}`);
     },
     enabled: !!id,
   });

@@ -100,10 +100,11 @@ export const getProjectById = async (request: FastifyRequest, reply: FastifyRepl
 // POST create new project
 export const createProject = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   try {
-    const { 
+    const {
       title,
       description,
       short_description,
+      features,
       category,
       status,
       technologies,
@@ -122,6 +123,7 @@ export const createProject = async (request: FastifyRequest, reply: FastifyReply
       title?: string;
       description?: string;
       short_description?: string;
+      features?: string[];
       category?: ProjectCategory;
       status?: ProjectStatus;
       technologies?: string[];
@@ -167,6 +169,7 @@ export const createProject = async (request: FastifyRequest, reply: FastifyReply
       title: title.trim(),
       description: description.trim(),
       short_description: short_description?.trim(),
+      features: features || [],
       category: category || "web",
       status: status || "planning",
       technologies: technologies || [],
@@ -206,10 +209,11 @@ export const createProject = async (request: FastifyRequest, reply: FastifyReply
 export const updateProject = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   try {
     const { id } = request.params as { id: string };
-    const { 
+    const {
       title,
       description,
       short_description,
+      features,
       category,
       status,
       technologies,
@@ -228,6 +232,7 @@ export const updateProject = async (request: FastifyRequest, reply: FastifyReply
       title?: string;
       description?: string;
       short_description?: string;
+      features?: string[];
       category?: ProjectCategory;
       status?: ProjectStatus;
       technologies?: string[];
@@ -275,6 +280,7 @@ export const updateProject = async (request: FastifyRequest, reply: FastifyReply
     if (title !== undefined) existingProject.title = title.trim();
     if (description !== undefined) existingProject.description = description.trim();
     if (short_description !== undefined) existingProject.short_description = short_description.trim();
+    if (features !== undefined) existingProject.features = features;
     if (category !== undefined) existingProject.category = category;
     if (status !== undefined) existingProject.status = status;
     if (technologies !== undefined) existingProject.technologies = technologies;

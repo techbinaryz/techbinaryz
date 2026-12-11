@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectKeys, type Project, type ProjectStatus, type ProjectCategory } from './projects.query';
+import { apiFetch } from '@/lib/api-client';
 
 // API Response Type
 interface ApiResponse<T> {
@@ -17,6 +18,7 @@ export interface CreateProjectRequest {
   title: string;
   description: string;
   short_description?: string;
+  features?: string[];
   category?: ProjectCategory;
   status?: ProjectStatus;
   technologies?: string[];
@@ -41,27 +43,7 @@ export interface UpdateProjectRequest extends Partial<CreateProjectRequest> {
 // API Helper Functions
 // ============================================================================
 
-const projectFetch = async <T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> => {
-  const response = await fetch(endpoint, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Request failed');
-  }
-
-  return data;
-};
+// Using centralized API client from lib/api-client.ts
 
 // ============================================================================
 // Project Mutations
@@ -76,7 +58,7 @@ export function useCreateProject() {
 
   return useMutation({
     mutationFn: (data: CreateProjectRequest) =>
-      projectFetch<ApiResponse<Project>>('/api/projects', {
+      apiFetch<ApiResponse<Project>>('/api/projects', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -96,7 +78,7 @@ export function useUpdateProject() {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateProjectRequest }) =>
-      projectFetch<ApiResponse<Project>>(`/api/projects/${id}`, {
+      apiFetch<ApiResponse<Project>>(`/api/projects/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
       }),
@@ -117,7 +99,7 @@ export function useDeleteProject() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      projectFetch<ApiResponse<null>>(`/api/projects/${id}`, {
+      apiFetch<ApiResponse<null>>(`/api/projects/${id}`, {
         method: 'DELETE',
       }),
     onSuccess: () => {

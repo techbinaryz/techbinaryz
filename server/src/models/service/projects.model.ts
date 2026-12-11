@@ -9,6 +9,7 @@ const projectSchema = new Schema<IProject>(
     title: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
     short_description: { type: String, trim: true },
+    features: { type: [String], default: [] }, // Array of key features
     category: {
       type: String,
       enum: [

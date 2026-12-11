@@ -7,6 +7,7 @@ export interface IProject extends Document {
   title: string;
   description: string;
   short_description?: string;
+  features?: string[]; // Array of key features
   category: ProjectCategory;
   status: ProjectStatus;
   technologies: string[]; // Array of tech stack used
