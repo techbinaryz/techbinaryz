@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const faqKeys = {
@@ -16,30 +17,21 @@ interface ApiResponse<T> {
   message?: string;
 }
 
-// FAQ Type
+// FAQ Type (mirrors server/src/models/user/faq.model.ts)
 export interface FAQ {
   _id: string;
   question: string;
   answer: string;
-  category?: string;
-  order?: number;
-  active?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  asked_by?: unknown;
+  asked_on?: string;
 }
 
-// Get all FAQs (admin view - includes inactive)
+// Get all FAQs
 export function useFAQs() {
   return useQuery({
     queryKey: faqKeys.lists(),
     queryFn: async () => {
-      const response = await fetch('/api/faqs', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch FAQs');
-      }
-      return response.json() as Promise<ApiResponse<FAQ[]>>;
+      return apiFetch<ApiResponse<FAQ[]>>('/api/faqs?limit=1000');
     },
   });
 }
@@ -49,13 +41,7 @@ export function useFAQ(id: string) {
   return useQuery({
     queryKey: faqKeys.detail(id),
     queryFn: async () => {
-      const response = await fetch(`/api/faqs/${id}`, {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch FAQ');
-      }
-      return response.json() as Promise<ApiResponse<FAQ>>;
+      return apiFetch<ApiResponse<FAQ>>(`/api/faqs/${id}`);
     },
     enabled: !!id,
   });

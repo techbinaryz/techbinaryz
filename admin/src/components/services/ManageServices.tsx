@@ -22,15 +22,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Badge } from "@/components/reui/badge"
-import { Edit, EllipsisVertical, Loader2, Plus, Trash } from "lucide-react"
+import { Edit, EllipsisVertical, ExternalLink, Loader2, Plus, Trash } from "lucide-react"
 import {
     PRICING_TYPES,
     SERVICE_CATEGORIES,
-    featuresToText,
     formatEnumValue,
     formatTimestamp,
-    parseFeatures,
     serviceSchema,
     type ServiceFormData,
 } from "./ServiceForm"
@@ -65,13 +62,11 @@ export default function ManageServices() {
         resolver: zodResolver(serviceSchema),
         defaultValues: {
             name: "",
-            short_description: "",
             category: "web_development",
             pricing_type: "contact",
             starting_price: undefined,
             currency: "",
             duration_estimate: "",
-            features: "",
             description: "",
         },
     })
@@ -79,13 +74,11 @@ export default function ManageServices() {
     const openAddDialog = () => {
         reset({
             name: "",
-            short_description: "",
             category: "web_development",
             pricing_type: "contact",
             starting_price: undefined,
             currency: "",
             duration_estimate: "",
-            features: "",
             description: "",
         })
         setAddDialogOpen(true)
@@ -95,7 +88,6 @@ export default function ManageServices() {
         setSelectedService(service)
         reset({
             name: service.name,
-            short_description: service.short_description ?? "",
             category: SERVICE_CATEGORIES.includes(service.category as never)
                 ? service.category
                 : "other",
@@ -105,7 +97,6 @@ export default function ManageServices() {
             starting_price: service.starting_price,
             currency: service.currency ?? "",
             duration_estimate: service.duration_estimate ?? "",
-            features: featuresToText(service.features),
             description: service.description,
         })
         setEditDialogOpen(true)
@@ -113,7 +104,7 @@ export default function ManageServices() {
 
     const handleAdd: SubmitHandler<ServiceFormData> = async (data) => {
         try {
-            await createMutation.mutateAsync({ ...data, features: parseFeatures(data.features) })
+            await createMutation.mutateAsync(data)
             toast.success("Service created successfully")
             reset()
             setAddDialogOpen(false)
@@ -127,7 +118,7 @@ export default function ManageServices() {
         try {
             await updateMutation.mutateAsync({
                 id: selectedService._id,
-                data: { ...data, features: parseFeatures(data.features) },
+                data,
             })
             toast.success("Service updated successfully")
             setEditDialogOpen(false)
@@ -165,17 +156,6 @@ export default function ManageServices() {
                         {...register("name")}
                     />
                     <FieldError errors={errors.name ? [errors.name] : undefined} />
-                </Field>
-
-                {/* Sub Topic */}
-                <Field>
-                    <FieldLabel htmlFor={`${idPrefix}-short_description`}>Sub Topic</FieldLabel>
-                    <Input
-                        id={`${idPrefix}-short_description`}
-                        placeholder="Enter a short sub topic"
-                        {...register("short_description")}
-                    />
-                    <FieldError errors={errors.short_description ? [errors.short_description] : undefined} />
                 </Field>
             </div>
 
@@ -281,18 +261,6 @@ export default function ManageServices() {
                 <FieldError errors={errors.description ? [errors.description] : undefined} />
             </Field>
 
-            {/* Features */}
-            <Field>
-                <FieldLabel htmlFor={`${idPrefix}-features`}>Features</FieldLabel>
-                <Textarea
-                    id={`${idPrefix}-features`}
-                    placeholder="Enter features, one per line"
-                    rows={3}
-                    {...register("features")}
-                />
-                <FieldError errors={errors.features ? [errors.features] : undefined} />
-            </Field>
-
             <div className="flex justify-end gap-3 pt-4">
                 <Button type="submit" disabled={pending}>
                     {pending && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -319,14 +287,18 @@ export default function ManageServices() {
 
             {/* Loading State */}
             {isLoading && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 my-2">
-                    {[1, 2, 3, 4].map((n) => (
-                        <Card key={n}>
-                            <CardContent className="flex flex-col gap-2 py-4">
-                                <Skeleton className="h-4 w-2/3" />
-                                <Skeleton className="h-3 w-full" />
-                                <Skeleton className="h-3 w-1/2" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-4">
+                    {[1, 2, 3].map((n) => (
+                        <Card key={n} className="rounded-2xl overflow-hidden">
+                            <CardContent className="flex flex-col gap-3 p-5 pb-4">
+                                <Skeleton className="h-5 w-2/3" />
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-5/6" />
                             </CardContent>
+                            <div className="flex items-center justify-between border-t px-5 py-3">
+                                <Skeleton className="h-4 w-20" />
+                                <Skeleton className="h-3 w-20" />
+                            </div>
                         </Card>
                     ))}
                 </div>
@@ -362,62 +334,73 @@ export default function ManageServices() {
 
             {/* Services List */}
             {!isLoading && !isError && services.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 my-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-4">
                     {services.map((service) => (
-                        <Card key={service._id} className="relative">
-                            <CardContent className="py-4 pr-10">
-                                <div className="flex items-center gap-1 flex-wrap">
-                                    <Badge variant="secondary" className="text-xs">
-                                        {formatEnumValue(service.category) || "Other"}
-                                    </Badge>
-                                    <Badge variant="outline" className="text-xs">
-                                        {formatEnumValue(service.pricing_type) || "Contact"}
-                                    </Badge>
+                        <Card
+                            key={service._id}
+                            className="flex flex-col gap-0 overflow-hidden rounded-2xl border shadow-sm hover:shadow-md transition-shadow"
+                        >
+                            {/* Card body */}
+                            <CardContent className="flex-1 flex flex-col gap-3 p-5 pb-4">
+                                {/* Top row: name + menu */}
+                                <div className="flex items-start justify-between gap-2">
+                                    <p className="text-base font-semibold leading-snug line-clamp-2">
+                                        {service.name}
+                                    </p>
+
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger className="shrink-0 mt-0.5">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                className="text-muted-foreground hover:text-foreground"
+                                            >
+                                                <EllipsisVertical className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent className="w-36" align="end">
+                                            <DropdownMenuItem onClick={() => handleEditClick(service)}>
+                                                <Edit /> Edit
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                variant="destructive"
+                                                onClick={() => setDeletingService(service)}
+                                            >
+                                                <Trash /> Delete
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </div>
 
-                                <p className="mt-2 text-sm font-medium line-clamp-1">
-                                    {service.name}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                                    {service.short_description || service.description}
+                                {/* Description */}
+                                <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                                    {service.description}
                                 </p>
 
+                                {/* Price */}
                                 {service.starting_price != null && (
-                                    <p className="mt-2 text-xs font-medium">
-                                        From {service.starting_price} {service.currency || ""}
+                                    <p className="text-sm font-medium">
+                                        From {service.starting_price}
+                                        {service.currency ? ` ${service.currency}` : ""}
+                                        {service.duration_estimate ? ` · ${service.duration_estimate}` : ""}
                                     </p>
                                 )}
-
-                                <div className="mt-3 border-t pt-2 flex flex-col gap-0.5">
-                                    <p className="text-[10px] text-muted-foreground">
-                                        Created {formatTimestamp(service.created_at)}
-                                    </p>
-                                    {hasBeenEdited(service) && (
-                                        <p className="text-[10px] text-muted-foreground">
-                                            Last modified {formatTimestamp(service.updated_at)}
-                                        </p>
-                                    )}
-                                </div>
                             </CardContent>
 
-                            <DropdownMenu>
-                                <DropdownMenuTrigger className="absolute top-2 right-2">
-                                    <Button variant="ghost" size="icon-sm">
-                                        <EllipsisVertical className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-36" align="end">
-                                    <DropdownMenuItem onClick={() => handleEditClick(service)}>
-                                        <Edit /> Edit
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        variant="destructive"
-                                        onClick={() => setDeletingService(service)}
-                                    >
-                                        <Trash /> Delete
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                            {/* Footer strip */}
+                            <div className="flex items-center justify-between gap-2 border-t px-5 py-3">
+                                <div className="flex items-center gap-1.5 text-sm font-medium">
+                                    {formatEnumValue(service.pricing_type) || "Contact"}
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                </div>
+
+                                {/* Timestamp */}
+                                <p className="text-[10px] text-muted-foreground shrink-0">
+                                    {hasBeenEdited(service)
+                                        ? `Edited ${formatTimestamp(service.updated_at)}`
+                                        : formatTimestamp(service.created_at)}
+                                </p>
+                            </div>
                         </Card>
                     ))}
                 </div>
@@ -463,7 +446,7 @@ export default function ManageServices() {
                         <Button
                             onClick={handleDelete}
                             disabled={deleteMutation.isPending}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            className="bg-destructive hover:bg-destructive/90"
                         >
                             {deleteMutation.isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

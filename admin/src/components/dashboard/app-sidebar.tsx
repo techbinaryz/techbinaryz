@@ -12,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { LayoutDashboardIcon, ListIcon, ChartBarIcon, FolderIcon, UsersIcon, CameraIcon, FileTextIcon, Settings2Icon, CircleHelpIcon, SearchIcon, DatabaseIcon, FileChartColumnIcon, FileIcon, CommandIcon, Pen, ShieldCheck, Wrench } from "lucide-react"
+import { LayoutDashboardIcon, ListIcon, ChartBarIcon, FolderIcon, UsersIcon, CameraIcon, FileTextIcon, Settings2Icon, CircleHelpIcon, SearchIcon, DatabaseIcon, FileChartColumnIcon, FileIcon, CommandIcon, Pen, ShieldCheck, Wrench, MessageCircleQuestion } from "lucide-react"
 
 const data = {
   user: {
@@ -66,6 +66,14 @@ const data = {
       url: "/services",
       icon: (
         <Wrench
+        />
+      ),
+    },
+    {
+      title: "FAQs",
+      url: "/faqs",
+      icon: (
+        <MessageCircleQuestion
         />
       ),
     },
