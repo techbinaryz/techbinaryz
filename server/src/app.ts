@@ -30,6 +30,7 @@ export async function buildApp() {
   await fastify.register(cors, {
     origin: true,
     credentials: true,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
 
   await fastify.register(helmet, {

@@ -67,11 +67,18 @@ export function CurrentProjects() {
 
     const handleEditClick = (project: Project) => {
         setSelectedProject(project)
+        // Sanitize legacy status/category values so enum validation passes
+        const status = PROJECT_STATUSES.includes(project.status as never)
+            ? project.status
+            : "planning"
+        const category = PROJECT_CATEGORIES.includes(project.category as never)
+            ? project.category
+            : "other"
         reset({
             title: project.title,
             client_name: project.client_name ?? "",
-            status: project.status ?? "planning",
-            category: project.category ?? "web_development",
+            status,
+            category,
             start_date: project.start_date ? project.start_date.slice(0, 10) : "",
             short_description: project.short_description ?? "",
             features: featuresToText(project.features),
@@ -272,7 +279,12 @@ export function CurrentProjects() {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    <form
+                        onSubmit={handleSubmit(onSubmit, () =>
+                            toast.error("Please fix the highlighted fields before saving")
+                        )}
+                        className="space-y-6"
+                    >
                         <div className="grid grid-cols-2 gap-4">
                             {/* Project Name */}
                             <Field>

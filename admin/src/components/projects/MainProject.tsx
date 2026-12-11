@@ -79,7 +79,12 @@ export default function MainProject() {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    <form
+                        onSubmit={handleSubmit(onSubmit, () =>
+                            toast.error("Please fix the highlighted fields before adding the project")
+                        )}
+                        className="space-y-6"
+                    >
                         <div className="grid grid-cols-2 gap-4">
                             {/* Project Name */}
                             <Field>
