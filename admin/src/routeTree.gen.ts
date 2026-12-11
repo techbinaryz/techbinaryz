@@ -14,6 +14,7 @@ import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RulesRouteImport } from './routes/rules'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TimelinesRouteImport } from './routes/timelines'
 import { Route as WrittooRouteImport } from './routes/writtoo'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
@@ -44,6 +45,11 @@ const RulesRoute = RulesRouteImport.update({
   path: '/rules',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimelinesRoute = TimelinesRouteImport.update({
   id: '/timelines',
   path: '/timelines',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/rules': typeof RulesRouteWithChildren
+  '/services': typeof ServicesRoute
   '/timelines': typeof TimelinesRoute
   '/writtoo': typeof WrittooRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/rules': typeof RulesRouteWithChildren
+  '/services': typeof ServicesRoute
   '/timelines': typeof TimelinesRoute
   '/writtoo': typeof WrittooRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/rules': typeof RulesRouteWithChildren
+  '/services': typeof ServicesRoute
   '/timelines': typeof TimelinesRoute
   '/writtoo': typeof WrittooRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/projects'
     | '/rules'
+    | '/services'
     | '/timelines'
     | '/writtoo'
     | '/projects/$id'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/projects'
     | '/rules'
+    | '/services'
     | '/timelines'
     | '/writtoo'
     | '/projects/$id'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/projects'
     | '/rules'
+    | '/services'
     | '/timelines'
     | '/writtoo'
     | '/projects/$id'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
   RulesRoute: typeof RulesRouteWithChildren
+  ServicesRoute: typeof ServicesRoute
   TimelinesRoute: typeof TimelinesRoute
   WrittooRoute: typeof WrittooRoute
 }
@@ -180,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/rules'
       fullPath: '/rules'
       preLoaderRoute: typeof RulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/timelines': {
@@ -241,6 +261,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
   RulesRoute: RulesRouteWithChildren,
+  ServicesRoute: ServicesRoute,
   TimelinesRoute: TimelinesRoute,
   WrittooRoute: WrittooRoute,
 }

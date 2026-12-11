@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { serviceKeys, type Service } from './services.query';
+import { serviceKeys, type Service, type ServiceCategory, type PricingType } from './services.query';
+import { apiFetch } from '@/lib/api-client';
 
 // API Response Type
 interface ApiResponse<T> {
@@ -14,42 +15,25 @@ interface ApiResponse<T> {
 // ============================================================================
 
 export interface CreateServiceRequest {
-  title: string;
+  name: string;
   description: string;
+  short_description?: string;
+  category?: ServiceCategory;
   icon?: string;
-  active?: boolean;
-  order?: number;
+  features?: string[];
+  pricing_type?: PricingType;
+  starting_price?: number;
+  currency?: string;
+  is_active?: boolean;
+  is_featured?: boolean;
+  display_order?: number;
+  deliverables?: string[];
+  duration_estimate?: string;
 }
 
 export interface UpdateServiceRequest extends Partial<CreateServiceRequest> {
   _id?: string;
 }
-
-// ============================================================================
-// API Helper Functions
-// ============================================================================
-
-const serviceFetch = async <T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> => {
-  const response = await fetch(endpoint, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Request failed');
-  }
-
-  return data;
-};
 
 // ============================================================================
 // Service Mutations
@@ -64,7 +48,7 @@ export function useCreateService() {
 
   return useMutation({
     mutationFn: (data: CreateServiceRequest) =>
-      serviceFetch<ApiResponse<Service>>('/api/services', {
+      apiFetch<ApiResponse<Service>>('/api/services', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -84,7 +68,7 @@ export function useUpdateService() {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateServiceRequest }) =>
-      serviceFetch<ApiResponse<Service>>(`/api/services/${id}`, {
+      apiFetch<ApiResponse<Service>>(`/api/services/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
       }),
@@ -105,7 +89,7 @@ export function useDeleteService() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      serviceFetch<ApiResponse<null>>(`/api/services/${id}`, {
+      apiFetch<ApiResponse<null>>(`/api/services/${id}`, {
         method: 'DELETE',
       }),
     onSuccess: () => {
