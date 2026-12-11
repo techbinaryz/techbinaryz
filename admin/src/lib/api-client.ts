@@ -21,9 +21,15 @@ export async function apiFetch<T = any>(
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
 
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
   };
+
+  // Only declare JSON content when a body is actually sent;
+  // a body-less DELETE/POST with this header makes Fastify's
+  // JSON parser fail with FST_ERR_CTP_EMPTY_JSON_BODY.
+  if (options.body != null) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   const accessToken = authStorage.getAccessToken();
   if (accessToken) {
