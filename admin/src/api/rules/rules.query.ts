@@ -31,6 +31,8 @@ export interface Rule {
   display_order?: number;
   effective_date?: string;
   last_modified_by?: string;
+  created_at?: string;
+  updated_at?: string;
   createdAt?: string;
   updatedAt?: string;
 }
