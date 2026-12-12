@@ -15,6 +15,12 @@ interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
 // Rule Types
@@ -30,17 +36,18 @@ export interface Rule {
   is_mandatory?: boolean;
   display_order?: number;
   effective_date?: string;
-  last_modified_by?: string;
+  // Populated user object or raw ObjectId depending on the endpoint
+  last_modified_by?: unknown;
   created_at?: string;
   updated_at?: string;
 }
 
-// Get all active rules
+// Get all active rules (public)
 export function useRules() {
   return useQuery({
-    queryKey: ruleKeys.lists(),
+    queryKey: ruleKeys.list({ active: true }),
     queryFn: async () => {
-      return apiFetch<ApiResponse<Rule[]>>('/api/rules');
+      return apiFetch<ApiResponse<Rule[]>>('/api/rules?is_active=true&limit=100');
     },
   });
 }

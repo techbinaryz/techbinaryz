@@ -1,14 +1,4 @@
-import {
-  Box,
-  FileCheck2,
-  Globe,
-  Layers,
-  Lock,
-  Rocket,
-  ShieldCheck,
-  Terminal,
-  Users,
-} from "lucide-react";
+// Static copy only; section content comes from the rules API
 
 // ─── Prompt (Hero section at top of About Us) ────────────────────────────────
 // Sourced from: TermsAndConditions section 1 — "Our Services"
@@ -50,61 +40,6 @@ export const impactData = {
     { label: "Services Offered", value: "6+" },
     { label: "Support & Maintenance", value: "Ongoing" },
     { label: "The Governing Law", value: "India" },
-  ],
-};
-
-// ─── Pillars (Core principles — Bento grid) ───────────────────────────────────
-// Sourced from:
-//   - PrivacyPolicy section 8 — Data Security → "Security First"
-//   - DataProcessingTerms section 3 — Confidentiality & Security → "Confidentiality"
-//   - TermsAndConditions section 5.1 — TechBinaryz IP → "Craftsmanship"
-//   - TermsAndConditions section 11 — Confidentiality → "Trust"
-//   - DataProcessingTerms section 1 — Roles & Responsibilities → "Accountability"
-export const pillarsData = {
-  heading: "Core Principles",
-  subheading:
-    "We build systems. Not demos. Every principle here is reflected in how we operate, what we sign, and what we ship.",
-  features: [
-    {
-      title: "Security First",
-      description:
-        "We maintain reasonable technical and organisational measures to protect data against unauthorised access, alteration, disclosure, misuse, loss, or destruction.",
-      icon: ShieldCheck,
-      cta: "Learn more",
-      className: "lg:row-start-1 lg:row-end-4 lg:col-start-2 lg:col-end-3",
-    },
-    {
-      title: "Clean Architecture",
-      description:
-        "Modular, typed, and structured — our frameworks and reusable components are built to extend without collapsing the system.",
-      icon: Layers,
-      cta: "Learn more",
-      className: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
-    },
-    {
-      title: "Developer Accountability",
-      description:
-        "We process data and deliver services only as necessary — with clear boundaries between what we own and what belongs to the customer.",
-      icon: FileCheck2,
-      cta: "Learn more",
-      className: "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4",
-    },
-    {
-      title: "Client Confidentiality",
-      description:
-        "Confidential information is protected with reasonable measures and used only for purposes related to the agreed business relationship.",
-      icon: Lock,
-      cta: "Learn more",
-      className: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
-    },
-    {
-      title: "Production Delivery",
-      description:
-        "We ship production-ready solutions — with updates, patches, and security fixes as part of every ongoing engagement.",
-      icon: Rocket,
-      cta: "Learn more",
-      className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
-    },
   ],
 };
 
