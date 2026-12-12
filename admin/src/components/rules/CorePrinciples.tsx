@@ -166,14 +166,17 @@ export default function CorePrinciples() {
 
             {/* Loading State */}
             {isLoading && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {[1, 2, 3, 4].map((n) => (
-                        <Card key={n}>
-                            <CardContent className="flex flex-col gap-2 py-4">
-                                <Skeleton className="h-4 w-2/3" />
-                                <Skeleton className="h-3 w-full" />
-                                <Skeleton className="h-3 w-1/2" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-4">
+                    {[1, 2, 3].map((n) => (
+                        <Card key={n} className="rounded-2xl overflow-hidden">
+                            <CardContent className="flex flex-col gap-3 p-5 pb-4">
+                                <Skeleton className="h-5 w-2/3" />
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-5/6" />
                             </CardContent>
+                            <div className="flex items-center border-t px-5 py-3">
+                                <Skeleton className="h-3 w-28" />
+                            </div>
                         </Card>
                     ))}
                 </div>
@@ -193,7 +196,7 @@ export default function CorePrinciples() {
                 </Card>
             )}
 
-            {/* Rules List - small cards with heading and subheading */}
+            {/* Empty State */}
             {!isLoading && !isError && rules.length === 0 && (
                 <Card>
                     <CardContent className="py-12">
@@ -207,48 +210,60 @@ export default function CorePrinciples() {
                 </Card>
             )}
 
+            {/* Rules grid */}
             {!isLoading && !isError && rules.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-4">
                     {rules.map((rule) => (
-                        <Card key={rule._id} className="relative">
-                            <CardContent className="py-4 pr-10">
-                                <p className="text-sm font-medium line-clamp-1">
-                                    {rule.title}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                        <Card
+                            key={rule._id}
+                            className="flex flex-col gap-0 overflow-hidden rounded-2xl border shadow-sm hover:shadow-md transition-shadow"
+                        >
+                            {/* Card body */}
+                            <CardContent className="flex-1 flex flex-col gap-3 p-5 pb-4">
+                                {/* Top row: title + menu, no extra top gap */}
+                                <div className="flex items-start justify-between gap-2">
+                                    <p className="text-base font-semibold leading-snug line-clamp-2">
+                                        {rule.title}
+                                    </p>
+
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger className="shrink-0 mt-0.5">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                className="text-muted-foreground hover:text-foreground"
+                                            >
+                                                <EllipsisVertical className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent className="w-36" align="end">
+                                            <DropdownMenuItem onClick={() => handleEditClick(rule)}>
+                                                <Edit /> Edit
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                variant="destructive"
+                                                onClick={() => setDeletingRule(rule)}
+                                            >
+                                                <Trash /> Delete
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+
+                                {/* Description — 2-line clamp */}
+                                <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                                     {rule.description}
                                 </p>
-
-                                <div className="mt-3 border-t pt-2 flex flex-col gap-0.5">
-                                    <p className="text-[10px] text-muted-foreground">
-                                        Created {formatTimestamp(rule.created_at ?? rule.createdAt)}
-                                    </p>
-                                    {hasBeenEdited(rule) && (
-                                        <p className="text-[10px] text-muted-foreground">
-                                            Last modified {formatTimestamp(rule.updated_at ?? rule.updatedAt)}
-                                        </p>
-                                    )}
-                                </div>
                             </CardContent>
 
-                            <DropdownMenu>
-                                <DropdownMenuTrigger className="absolute top-2 right-2">
-                                    <Button variant="ghost" size="icon-sm">
-                                        <EllipsisVertical className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-36" align="end">
-                                    <DropdownMenuItem onClick={() => handleEditClick(rule)}>
-                                        <Edit /> Edit
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        variant="destructive"
-                                        onClick={() => setDeletingRule(rule)}
-                                    >
-                                        <Trash /> Delete
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                            {/* Footer — full-width divider, timestamp */}
+                            <div className="flex items-center border-t px-5 py-3">
+                                <p className="text-[10px] text-muted-foreground shrink-0">
+                                    {hasBeenEdited(rule)
+                                        ? `Edited ${formatTimestamp(rule.updated_at ?? rule.updatedAt)}`
+                                        : `Created ${formatTimestamp(rule.created_at ?? rule.createdAt)}`}
+                                </p>
+                            </div>
                         </Card>
                     ))}
                 </div>
