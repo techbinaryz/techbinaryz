@@ -182,7 +182,8 @@ export const createProject = async (request: FastifyRequest, reply: FastifyReply
       client_name: client_name?.trim(),
       team_size,
       is_featured: is_featured !== undefined ? is_featured : false,
-      is_published: is_published !== undefined ? is_published : false,
+      // Admin-created projects are meant for the public site; opt out explicitly
+      is_published: is_published !== undefined ? is_published : true,
       display_order: display_order !== undefined ? display_order : 0,
       created_by: request.user._id,
     });

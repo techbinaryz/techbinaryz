@@ -38,7 +38,7 @@ const projectSchema = new Schema<IProject>(
     client_name: { type: String, trim: true },
     team_size: { type: Number, min: 1 },
     is_featured: { type: Boolean, default: false },
-    is_published: { type: Boolean, default: false },
+    is_published: { type: Boolean, default: true },
     display_order: { type: Number, default: 0 },
     created_by: { type: Schema.Types.ObjectId, ref: "User", required: true },
   },

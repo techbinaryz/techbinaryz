@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const projectKeys = {
@@ -14,18 +15,30 @@ interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
-// Project Types
-export type ProjectStatus = 'planning' | 'in_progress' | 'completed' | 'on_hold' | 'cancelled';
-export type ProjectCategory = 
-  | 'web_development' 
-  | 'mobile_development' 
-  | 'cloud_services' 
-  | 'consulting' 
-  | 'design' 
-  | 'custom_software' 
-  | 'maintainance' 
+// Project Types (mirrors server/src/models/service/projects.model.ts)
+export type ProjectStatus =
+  | 'planning'
+  | 'in_progress'
+  | 'completed'
+  | 'on_hold'
+  | 'cancelled';
+
+export type ProjectCategory =
+  | 'web_development'
+  | 'mobile_development'
+  | 'cloud_services'
+  | 'consulting'
+  | 'design'
+  | 'custom_software'
+  | 'maintainance'
   | 'other';
 
 export interface Project {
@@ -33,6 +46,7 @@ export interface Project {
   title: string;
   description: string;
   short_description?: string;
+  features?: string[];
   category?: ProjectCategory;
   status?: ProjectStatus;
   technologies?: string[];
@@ -47,21 +61,17 @@ export interface Project {
   is_featured?: boolean;
   is_published?: boolean;
   display_order?: number;
-  created_by?: string;
+  created_by?: unknown;
   created_at?: string;
   updated_at?: string;
 }
 
-// Get all published projects
+// Get all published projects (public)
 export function useProjects() {
   return useQuery({
-    queryKey: projectKeys.lists(),
+    queryKey: projectKeys.list({ published: true }),
     queryFn: async () => {
-      const response = await fetch('/api/portfolio/projects');
-      if (!response.ok) {
-        throw new Error('Failed to fetch projects');
-      }
-      return response.json() as Promise<ApiResponse<Project[]>>;
+      return apiFetch<ApiResponse<Project[]>>('/api/projects?is_published=true&limit=100');
     },
   });
 }
@@ -71,11 +81,7 @@ export function useProject(id: string) {
   return useQuery({
     queryKey: projectKeys.detail(id),
     queryFn: async () => {
-      const response = await fetch(`/api/portfolio/projects/${id}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch project');
-      }
-      return response.json() as Promise<ApiResponse<Project>>;
+      return apiFetch<ApiResponse<Project>>(`/api/projects/${id}`);
     },
     enabled: !!id,
   });
