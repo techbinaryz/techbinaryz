@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 
 // Query Keys
 export const serviceKeys = {
@@ -14,30 +15,54 @@ interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
-// Service Type
+// Service Types (mirrors server/src/models/service/services.model.ts)
+export type ServiceCategory =
+  | 'web_development'
+  | 'mobile_development'
+  | 'cloud_services'
+  | 'consulting'
+  | 'design'
+  | 'custom_software'
+  | 'maintainance'
+  | 'other';
+
+export type PricingType = 'fixed' | 'hourly' | 'monthly' | 'custom' | 'contact';
+
 export interface Service {
   _id: string;
-  title: string;
+  name: string;
   description: string;
+  short_description?: string;
+  category?: ServiceCategory;
   icon?: string;
-  active?: boolean;
-  order?: number;
-  createdAt?: string;
-  updatedAt?: string;
+  features?: string[];
+  pricing_type?: PricingType;
+  starting_price?: number;
+  currency?: string;
+  is_active?: boolean;
+  is_featured?: boolean;
+  display_order?: number;
+  deliverables?: string[];
+  duration_estimate?: string;
+  created_by?: unknown;
+  created_at?: string;
+  updated_at?: string;
 }
 
 // Get all active services (public)
 export function useServices() {
   return useQuery({
-    queryKey: serviceKeys.lists(),
+    queryKey: serviceKeys.list({ active: true }),
     queryFn: async () => {
-      const response = await fetch('/api/portfolio/services');
-      if (!response.ok) {
-        throw new Error('Failed to fetch services');
-      }
-      return response.json() as Promise<ApiResponse<Service[]>>;
+      return apiFetch<ApiResponse<Service[]>>('/api/services?is_active=true&limit=100');
     },
   });
 }
@@ -47,11 +72,7 @@ export function useService(id: string) {
   return useQuery({
     queryKey: serviceKeys.detail(id),
     queryFn: async () => {
-      const response = await fetch(`/api/portfolio/services/${id}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch service');
-      }
-      return response.json() as Promise<ApiResponse<Service>>;
+      return apiFetch<ApiResponse<Service>>(`/api/services/${id}`);
     },
     enabled: !!id,
   });
