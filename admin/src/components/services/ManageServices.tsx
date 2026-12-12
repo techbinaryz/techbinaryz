@@ -341,7 +341,7 @@ export default function ManageServices() {
                             className="flex flex-col gap-0 overflow-hidden rounded-2xl border shadow-sm hover:shadow-md transition-shadow"
                         >
                             {/* Card body */}
-                            <CardContent className="flex-1 flex flex-col gap-3 p-5 pb-4">
+                            <CardContent className="flex-1 flex flex-col gap-2 p-4 pb-3">
                                 {/* Top row: name + menu */}
                                 <div className="flex items-start justify-between gap-2">
                                     <p className="text-base font-semibold leading-snug line-clamp-2">
@@ -377,19 +377,28 @@ export default function ManageServices() {
                                     {service.description}
                                 </p>
 
-                                {/* Price */}
+                                {/* Price row */}
                                 {service.starting_price != null && (
-                                    <p className="text-sm font-medium">
-                                        From {service.starting_price}
-                                        {service.currency ? ` ${service.currency}` : ""}
-                                        {service.duration_estimate ? ` · ${service.duration_estimate}` : ""}
-                                    </p>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="text-sm">
+                                            <span className="text-muted-foreground">From </span>
+                                            <span className="text-xl font-bold">
+                                                {service.starting_price}
+                                                {service.currency ? ` ${service.currency}` : ""}
+                                            </span>
+                                        </p>
+                                        {service.duration_estimate && (
+                                            <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-semibold text-foreground">
+                                                {service.duration_estimate}
+                                            </span>
+                                        )}
+                                    </div>
                                 )}
                             </CardContent>
 
                             {/* Footer strip */}
-                            <div className="flex items-center justify-between gap-2 border-t px-5 py-3">
-                                <div className="flex items-center gap-1.5 text-sm font-medium">
+                            <div className="flex items-center justify-between gap-2 border-t px-4 py-2.5">
+                                <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                     {formatEnumValue(service.pricing_type) || "Contact"}
                                     <ExternalLink className="h-3.5 w-3.5" />
                                 </div>
