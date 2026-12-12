@@ -21,7 +21,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { ChevronDown, ChevronUp, Edit, EllipsisVertical, Loader2, Plus, Trash } from "lucide-react"
+import { Edit, EllipsisVertical, Loader2, Plus, Trash } from "lucide-react"
 
 const faqSchema = z.object({
     question: z.string().min(5, "Question must be at least 5 characters"),
@@ -47,7 +47,6 @@ export default function ManageFAQs() {
     const [editDialogOpen, setEditDialogOpen] = useState(false)
     const [selectedFAQ, setSelectedFAQ] = useState<FAQ | null>(null)
     const [deletingFAQ, setDeletingFAQ] = useState<FAQ | null>(null)
-    const [expandedId, setExpandedId] = useState<string | null>(null)
 
     const {
         register,
@@ -194,71 +193,57 @@ export default function ManageFAQs() {
                 </Card>
             )}
 
-            {/* FAQ accordion list */}
+            {/* FAQ list — always expanded */}
             {!isLoading && !isError && faqs.length > 0 && (
                 <div className="flex flex-col gap-2 mt-4">
-                    {faqs.map((faq) => {
-                        const isOpen = expandedId === faq._id
-                        return (
-                            <Card
-                                key={faq._id}
-                                className="rounded-xl overflow-hidden border shadow-sm transition-shadow hover:shadow-md"
-                            >
-                                {/* Question row */}
-                                <div
-                                    className="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer select-none"
-                                    onClick={() => setExpandedId(isOpen ? null : faq._id)}
-                                >
-                                    <p className="text-sm font-semibold flex-1 leading-snug">
-                                        {faq.question}
+                    {faqs.map((faq) => (
+                        <Card
+                            key={faq._id}
+                            className="rounded-xl overflow-hidden border shadow-sm"
+                        >
+                            {/* Question row */}
+                            <CardContent className="flex items-start justify-between gap-3 p-5 pb-3">
+                                <p className="text-sm font-semibold flex-1 leading-snug">
+                                    {faq.question}
+                                </p>
+
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger className="shrink-0 mt-0.5">
+                                        <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
+                                            <EllipsisVertical className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="w-36" align="end">
+                                        <DropdownMenuItem onClick={() => handleEditClick(faq)}>
+                                            <Edit /> Edit
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            variant="destructive"
+                                            onClick={() => setDeletingFAQ(faq)}
+                                        >
+                                            <Trash /> Delete
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </CardContent>
+
+                            {/* Answer — always visible */}
+                            <div className="px-5 pb-4">
+                                <p className="text-sm text-muted-foreground leading-relaxed">
+                                    {faq.answer}
+                                </p>
+                            </div>
+
+                            {/* Footer */}
+                            {faq.asked_on && (
+                                <div className="border-t px-5 py-2.5">
+                                    <p className="text-[10px] text-muted-foreground">
+                                        Added {formatTimestamp(faq.asked_on)}
                                     </p>
-
-                                    <div className="flex items-center gap-1 shrink-0">
-                                        {/* Stop click propagation so the menu doesn't toggle accordion */}
-                                        <div onClick={(e) => e.stopPropagation()}>
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger className="p-1">
-                                                    <Button variant="ghost" size="icon-sm" className="text-muted-foreground">
-                                                        <EllipsisVertical className="h-4 w-4" />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent className="w-36" align="end">
-                                                    <DropdownMenuItem onClick={() => handleEditClick(faq)}>
-                                                        <Edit /> Edit
-                                                    </DropdownMenuItem>
-                                                    <DropdownMenuItem
-                                                        variant="destructive"
-                                                        onClick={() => setDeletingFAQ(faq)}
-                                                    >
-                                                        <Trash /> Delete
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </div>
-
-                                        {isOpen
-                                            ? <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                                            : <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                                        }
-                                    </div>
                                 </div>
-
-                                {/* Answer — visible when expanded */}
-                                {isOpen && (
-                                    <div className="border-t px-5 py-4">
-                                        <p className="text-sm text-muted-foreground leading-relaxed">
-                                            {faq.answer}
-                                        </p>
-                                        {faq.asked_on && (
-                                            <p className="mt-3 text-[10px] text-muted-foreground">
-                                                Added {formatTimestamp(faq.asked_on)}
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-                            </Card>
-                        )
-                    })}
+                            )}
+                        </Card>
+                    ))}
                 </div>
             )}
 
