@@ -64,45 +64,6 @@ export const servicesData = {
   ctaHref: "/contact-us",
 };
 
-// ─── FAQ ──────────────────────────────────────────────────────────────────────
-export const faqData = {
-  heading: "Frequently Asked Questions",
-  subheading: "Answered all frequently asked questions, Still confused?",
-  subheadingCta: "Feel free to contact us",
-  questions: [
-    {
-      id: "item-1",
-      question: "What kind of projects does TechBinaryz take on?",
-      answer:
-        "We work on web applications, mobile apps, custom software, and platform development. Whether it's a greenfield build or an existing system that needs improvement, we scope it based on your requirements.",
-    },
-    {
-      id: "item-2",
-      question: "Do you also have your own product?",
-      answer:
-        "Yes. Alongside client work, TechBinaryz develops and maintains its own flagship product — built with the same engineering standards we apply to every project we deliver.",
-    },
-    {
-      id: "item-3",
-      question: "How does the engagement process work?",
-      answer:
-        "We start with a discovery call to understand your requirements. From there we produce a scoped proposal with timelines and deliverables. Once agreed, development begins in structured phases with regular check-ins.",
-    },
-    {
-      id: "item-4",
-      question: "Do you provide support after the project is delivered?",
-      answer:
-        "Yes. We offer ongoing maintenance, support, and enhancement plans. The scope and SLA are defined in the applicable agreement based on your needs.",
-    },
-    {
-      id: "item-5",
-      question: "How do I get a quote for my project?",
-      answer:
-        "Reach out through our Contact Us page with a brief description of what you need. We'll get back to you to schedule a conversation and provide an estimate.",
-    },
-  ],
-};
-
 // ─── Footer ───────────────────────────────────────────────────────────────────
 export const footerData = {
   description:
