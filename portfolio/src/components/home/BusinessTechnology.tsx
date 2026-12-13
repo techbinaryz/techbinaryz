@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { partners } from "@/data/Partner.data";
 import { transformData } from "@/data/Home.data";
 import Link from "next/link";
@@ -7,10 +8,23 @@ import { Button } from "../ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import { Play } from "lucide-react";
 import { FaBusinessTime } from "react-icons/fa6";
+import SectionViewport from "@/components/global/SectionViewport";
 
 export default function BusinessTechnology() {
+  const [headerOffset, setHeaderOffset] = useState(64);
+
+  useEffect(() => {
+    function updateOffset() {
+      setHeaderOffset(window.innerWidth >= 768 ? 80 : 64);
+    }
+    updateOffset();
+    window.addEventListener("resize", updateOffset);
+    return () => window.removeEventListener("resize", updateOffset);
+  }, []);
+
   return (
-    <section className="relative w-full bg-linear-to-b from-primary via-primary to-tertiary overflow-hidden">
+    <SectionViewport offset={headerOffset}>
+    <section className="relative w-full h-full bg-linear-to-b from-primary via-primary to-tertiary overflow-hidden">
       <div className="2xl:max-w-7xl mx-auto">
 
         {/* Main Content */}
@@ -84,5 +98,6 @@ export default function BusinessTechnology() {
         </div>
       </div>
     </section>
+    </SectionViewport>
   );
 }
