@@ -349,11 +349,11 @@ export default function ManageServices() {
                                     </p>
 
                                     <DropdownMenu>
-                                        <DropdownMenuTrigger className="shrink-0 mt-0.5">
+                                        <DropdownMenuTrigger asChild>
                                             <Button
                                                 variant="ghost"
                                                 size="icon-sm"
-                                                className="text-muted-foreground hover:text-foreground"
+                                                className="shrink-0 mt-0.5 text-muted-foreground hover:text-foreground"
                                             >
                                                 <EllipsisVertical className="h-4 w-4" />
                                             </Button>
