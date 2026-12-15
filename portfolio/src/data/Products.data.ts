@@ -1,4 +1,4 @@
-import { BookOpen, Briefcase, Calendar, Users } from "lucide-react";
+import { BarChart2, BookOpen, Briefcase, Calendar, Users } from "lucide-react";
 
 export const productsData = {
     heading: "What We've Built",
@@ -52,6 +52,32 @@ export const productsData = {
     ],
 };
 
+export const featuresData = [
+    {
+        number: "01",
+        title: "Market Analytics",
+        description:
+            "Analyze neighborhood trends, price histories, and economic indicators to identify areas with rising property values. Track economic shifts to pinpoint high-growth zones before the competition.",
+        highlight: false,
+        icon: null,
+    },
+    {
+        number: "02",
+        title: "Predictive Insights",
+        description:
+            "Use AI-driven forecasting to spot properties that match your growth goals and investment criteria. Leverage AI-driven modeling to identify off-market gems and assets aligned with your long-term capital goals.",
+        highlight: true,
+        icon: BarChart2,
+    },
+    {
+        number: "03",
+        title: "Actionable Recommendations",
+        description:
+            "Receive clear, data-backed suggestions on properties likely to deliver strong capital gains. Access data-backed investment roadmaps designed to maximize your portfolio's appreciation and yield.",
+        highlight: false,
+        icon: null,
+    },
+];
 
 export const feedbackData = {
     title: "What Our Customers Say",
