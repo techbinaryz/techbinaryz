@@ -40,32 +40,32 @@ export const navData: navDataTypes[] = [
       {
         subIcon: UserRound,
         subHeading: "Following",
-        link: "/#following",
+        link: "/following",
       },
       {
         subIcon: TrendingUp,
         subHeading: "Popular",
-        link: "/#popular",
+        link: "/popular",
       },
       {
         subIcon: Sparkles,
         subHeading: "New and Noteworthy",
-        link: "/#new-and-noteworthy",
+        link: "/new-and-noteworthy",
       },
       {
         subHeading: "Product Design",
         subText: "UX, interfaces and digital products",
-        link: "/#product-design",
+        link: "/product-design",
       },
       {
-        subHeading: "Web Design",
+        subHeading: "Web Design and Dev",
         subText: "Websites, landing pages and web apps",
-        link: "/#web-design",
+        link: "/web-design",
       },
       {
-        subHeading: "Mobile",
+        subHeading: "App Development",
         subText: "iOS, Android and cross-platform design",
-        link: "/#mobile",
+        link: "/app-development",
       },
     ],
     dropdownFooter: {
@@ -195,13 +195,13 @@ export const navData: navDataTypes[] = [
         subIcon: Share2,
         subHeading: "Socials",
         subText: "Follow us and join the conversation",
-        link: "/community/socials",
+        link: "/socials",
       },
       {
         subIcon: LifeBuoy,
         subHeading: "Help Centre",
         subText: "Guides, FAQs and support resources",
-        link: "/community/help-centre",
+        link: "/help-centre",
       },
     ],
     dropdownFooter: {
