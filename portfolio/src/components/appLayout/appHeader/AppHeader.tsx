@@ -3,12 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { navData, NAV_LINKS } from "@/data/Navigation.data";
 import { isNavLinkActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import * as NavigationMenu from "@radix-ui/react-navigation-menu";
+import { useRef, useState, useCallback } from "react";
 
 const CAPSULE =
   "bg-white backdrop-blur-2xl rounded-full border border-foreground/[0.08] shadow-[0_8px_40px_rgba(0,0,0,0.08)]";
@@ -66,10 +66,128 @@ function SocialIcon({ name, className }: { name: string; className?: string }) {
   }
 }
 
+// Renders the content for a given nav item's dropdown
+function DropdownContent({ navOp }: { navOp: string }) {
+  const item = navData.find((n) => n.navOp === navOp);
+  if (!item?.subOp) return null;
+
+  const { subOp, dropdownFooter } = item;
+  const withIcon = subOp.filter((s) => s.subIcon);
+  const plain = subOp.filter((s) => !s.subIcon);
+
+  return (
+    <div className="flex flex-col gap-1">
+      {/* Items grid — fills width */}
+      <div className={cn(
+        "grid gap-1",
+        withIcon.length > 0 && plain.length > 0
+          ? "grid-cols-2"
+          : "grid-cols-3"
+      )}>
+        {withIcon.map((s) => {
+          const SubIcon = s.subIcon!;
+          return (
+            <Link
+              key={s.subHeading}
+              href={s.link ?? "#"}
+              className="flex items-start gap-3 px-3 py-3.5 rounded-xl hover:bg-black/5 transition-colors group"
+            >
+              <span className="mt-0.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors">
+                <SubIcon className="size-5" />
+              </span>
+              <span className="flex flex-col min-w-0">
+                <span className="text-sm font-semibold text-foreground">{s.subHeading}</span>
+                {s.subText && (
+                  <span className="text-xs text-muted-foreground leading-snug mt-0.5">{s.subText}</span>
+                )}
+              </span>
+            </Link>
+          );
+        })}
+        {plain.map((s) => (
+          <Link
+            key={s.subHeading}
+            href={s.link ?? "#"}
+            className="flex flex-col px-3 py-3 rounded-xl hover:bg-black/5 transition-colors"
+          >
+            <span className="text-sm font-medium text-foreground">{s.subHeading}</span>
+            {s.subText && (
+              <span className="text-xs text-muted-foreground leading-snug mt-0.5">{s.subText}</span>
+            )}
+          </Link>
+        ))}
+      </div>
+
+      {dropdownFooter && (
+        <>
+          <div className="mx-2 h-px bg-black/8" />
+          {dropdownFooter.type === "socials" ? (
+            <div className="flex items-center gap-3 px-3 py-3">
+              <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">{dropdownFooter.label}</span>
+              <div className="flex items-center gap-3.5">
+                {dropdownFooter.links.map((social) => (
+                  <a
+                    key={social.icon}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <SocialIcon name={social.icon} className="size-4.5" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <Link
+              href={dropdownFooter.href}
+              className="flex items-center gap-2.5 px-3 py-3 rounded-xl hover:bg-black/5 transition-colors group"
+            >
+              <dropdownFooter.icon className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors whitespace-nowrap">
+                {dropdownFooter.label}
+                <ChevronRight className="inline-block ml-1.5 size-5 align-middle" />
+              </span>
+            </Link>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const isSignInPage = pathname === "/sign-in";
+
+  // The nav item whose dropdown is currently visible
+  const [activeNav, setActiveNav] = useState<string | null>(null);
+  // Track whether mouse is inside the nav bar or the dropdown panel
+  const navAreaRef = useRef<HTMLDivElement>(null);
+  const navPillRef = useRef<HTMLElement>(null);
+  const [dropdownWidth, setDropdownWidth] = useState<number | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openDropdown = useCallback((navOp: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (navPillRef.current) {
+      setDropdownWidth(navPillRef.current.getBoundingClientRect().width);
+    }
+    setActiveNav(navOp);
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    closeTimer.current = setTimeout(() => setActiveNav(null), 80);
+  }, []);
+
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
+
+  const activeItem = navData.find((n) => n.navOp === activeNav);
+  const hasDropdown = !!activeItem?.subOp;
 
   return (
     <>
@@ -88,134 +206,96 @@ export function AppHeader() {
           </Link>
 
           {/* Desktop Navigation */}
-          <NavigationMenu.Root delayDuration={0} className="hidden lg:flex relative z-50">
-            <NavigationMenu.List className="flex items-center gap-1 px-1.5 py-1.5">
-              {navData.map(({ navOp, icon: Icon, link, subOp, dropdownFooter }) => {
+          <div
+            ref={navAreaRef}
+            className="hidden lg:flex flex-col items-center relative z-50"
+            onMouseLeave={scheduleClose}
+            onMouseEnter={cancelClose}
+          >
+            {/* Nav pill */}
+            <nav ref={navPillRef} className="flex items-center justify-center gap-1 px-1.5 py-1.5">
+              {navData.map(({ navOp, icon: Icon, link, subOp }) => {
                 const isActive = pathname === link;
+                const isOpen = activeNav === navOp;
                 return (
-                  <NavigationMenu.Item key={navOp} className="relative">
+                  <div key={navOp} className="relative">
                     {subOp ? (
-                      <>
-                        <NavigationMenu.Trigger
-                          onClick={() => router.push(link ?? "#")}
+                      <button
+                        type="button"
+                        onMouseEnter={() => openDropdown(navOp)}
+                        onClick={() => router.push(link ?? "#")}
+                        className={cn(
+                          "group flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-200 cursor-pointer select-none outline-none",
+                          "hover:bg-white/10",
+                          (isActive || isOpen) && "bg-white/10"
+                        )}
+                      >
+                        {Icon && <Icon className="size-4 shrink-0" />}
+                        {navOp}
+                        <ChevronDown
                           className={cn(
-                            "group flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-300 cursor-pointer select-none outline-none",
-                            "hover:bg-white/10 data-[state=open]:bg-white/10",
-                            isActive && "bg-white/10"
+                            "size-3.5 shrink-0 transition-transform duration-200",
                           )}
-                        >
-                          {Icon && <Icon className="size-4 shrink-0" />}
-                          {navOp}
-                          <ChevronDown className="size-3.5 shrink-0 transition-transform duration-200" />
-                        </NavigationMenu.Trigger>
-
-                        <NavigationMenu.Content className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-auto min-w-80 rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl p-3 origin-top transition-all duration-150 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-2">
-                          {(() => {
-                            const withIcon = subOp.filter(s => s.subIcon);
-                            const plain = subOp.filter(s => !s.subIcon);
-                            return (
-                              <>
-                                {withIcon.map((item) => {
-                                  const SubIcon = item.subIcon!;
-                                  return (
-                                    <NavigationMenu.Link asChild key={item.subHeading}>
-                                      <Link
-                                        href={item.link ?? "#"}
-                                        className="flex items-start gap-3 px-3 py-3.5 rounded-xl hover:bg-black/5 transition-colors group"
-                                      >
-                                        <span className="mt-0.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors">
-                                          <SubIcon className="size-5" />
-                                        </span>
-                                        <span className="flex flex-col min-w-0">
-                                          <span className="text-sm font-semibold text-foreground whitespace-nowrap">{item.subHeading}</span>
-                                          {item.subText && (
-                                            <span className="text-xs text-muted-foreground leading-snug mt-0.5">{item.subText}</span>
-                                          )}
-                                        </span>
-                                      </Link>
-                                    </NavigationMenu.Link>
-                                  );
-                                })}
-                                {withIcon.length > 0 && plain.length > 0 && (
-                                  <div className="my-2 h-px bg-black/8 mx-2" />
-                                )}
-                                {plain.map((item) => (
-                                  <NavigationMenu.Link asChild key={item.subHeading}>
-                                    <Link
-                                      href={item.link ?? "#"}
-                                      className="flex flex-col px-3 py-3 rounded-xl hover:bg-black/5 transition-colors"
-                                    >
-                                      <span className="text-sm font-medium text-foreground whitespace-nowrap">{item.subHeading}</span>
-                                      {item.subText && (
-                                        <span className="text-xs text-muted-foreground leading-snug mt-0.5">{item.subText}</span>
-                                      )}
-                                    </Link>
-                                  </NavigationMenu.Link>
-                                ))}
-
-                                {/* Dropdown footer */}
-                                {dropdownFooter && (
-                                  <>
-                                    <div className="mt-2 mx-2 h-px bg-black/8" />
-                                    {dropdownFooter.type === "socials" ? (
-                                      <div className="flex items-center gap-3 px-3 py-3">
-                                        <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">{dropdownFooter.label}</span>
-                                        <div className="flex items-center gap-3.5">
-                                          {dropdownFooter.links.map((social: { icon: string; href: string; label: string }) => (
-                                            <a
-                                              key={social.icon}
-                                              href={social.href}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              aria-label={social.label}
-                                              className="text-muted-foreground hover:text-foreground transition-colors"
-                                            >
-                                              <SocialIcon name={social.icon} className="size-4.5" />
-                                            </a>
-                                          ))}
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      <NavigationMenu.Link asChild>
-                                        <Link
-                                          href={dropdownFooter.href}
-                                          className="flex items-center gap-2.5 px-3 py-3 rounded-xl hover:bg-black/5 transition-colors group"
-                                        >
-                                          <dropdownFooter.icon className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-                                          <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors whitespace-nowrap">
-                                            {dropdownFooter.label}
-                                            <ChevronRight className="inline-block ml-1.5 size-5 align-middle" />
-                                          </span>
-                                        </Link>
-                                      </NavigationMenu.Link>
-                                    )}
-                                  </>
-                                )}
-                              </>
-                            );
-                          })()}
-                        </NavigationMenu.Content>
-                      </>
+                        />
+                      </button>
                     ) : (
-                      <NavigationMenu.Link asChild>
-                        <Link
-                          href={link ?? "#"}
-                          className={cn(
-                            "flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-300",
-                            "hover:bg-white/10",
-                            isActive && "bg-white/10"
-                          )}
-                        >
-                          {Icon && <Icon className="size-4 shrink-0" />}
-                          {navOp}
-                        </Link>
-                      </NavigationMenu.Link>
+                      <Link
+                        href={link ?? "#"}
+                        onMouseEnter={() => setActiveNav(null)}
+                        className={cn(
+                          "flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-200",
+                          "hover:bg-white/10",
+                          isActive && "bg-white/10"
+                        )}
+                      >
+                        {Icon && <Icon className="size-4 shrink-0" />}
+                        {navOp}
+                      </Link>
                     )}
-                  </NavigationMenu.Item>
+                  </div>
                 );
               })}
-            </NavigationMenu.List>
-          </NavigationMenu.Root>
+            </nav>
+
+            {/* Shared persistent dropdown panel.
+                All panes are always rendered so the panel holds the size of the
+                tallest one. We just fade the active pane in and hide the rest. */}
+            <AnimatePresence>
+              {activeNav && hasDropdown && (
+                <motion.div
+                  key="dropdown-panel"
+                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className="absolute top-[calc(100%+4px)] rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl shadow-lg overflow-hidden"
+                  style={{ width: dropdownWidth ? dropdownWidth - 48 : undefined }}
+                >
+                  {/* Size anchor: all panes stacked, only one visible at a time */}
+                  <div className="relative">
+                    {navData.filter((n) => n.subOp).map((n) => {
+                      const isVisible = n.navOp === activeNav;
+                      return (
+                        <div
+                          key={n.navOp}
+                          aria-hidden={!isVisible}
+                          className={cn(
+                            "p-3 transition-opacity duration-100",
+                            // All panes occupy space but only the active one is on top
+                            isVisible
+                              ? "relative opacity-100 pointer-events-auto"
+                              : "absolute inset-0 opacity-0 pointer-events-none"
+                          )}
+                        >
+                          <DropdownContent navOp={n.navOp} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* Sign In */}
           {!isSignInPage && (

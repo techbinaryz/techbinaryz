@@ -1,4 +1,4 @@
-import { Home, LayoutGrid, Users, Mail, BriefcaseBusiness, Briefcase, GraduationCap, UserSearch, Share2, LifeBuoy, Layers, UserRoundCheck, Handshake, UserRound, TrendingUp, Sparkles, PenLine, UserCog, BookOpen, type LucideIcon } from "lucide-react";
+import { Home, LayoutGrid, Users, Mail, BriefcaseBusiness, Briefcase, GraduationCap, UserSearch, Share2, LifeBuoy, Layers, UserRoundCheck, Handshake, UserRound, TrendingUp, Sparkles, PenLine, UserCog, BookOpen, type LucideIcon, MailIcon, UserRoundPen } from "lucide-react";
 
 type subOpTypes = {
   subImgUrl?: string;
@@ -168,10 +168,16 @@ export const navData: navDataTypes[] = [
       },
       {
         subIcon: UserSearch,
-        subHeading: "Job Roles",
+        subHeading: "Part Time",
         subText: "Browse roles by function and skill set",
         link: "/get-hired/job-roles",
       },
+      {
+        subIcon: UserRoundPen,
+        subHeading: "Contractual",
+        subText: "Hiring when the contract appears",
+        link: "/get-hired/contractual",
+      }
     ],
     dropdownFooter: {
       type: "cta",
@@ -196,6 +202,11 @@ export const navData: navDataTypes[] = [
         subHeading: "Socials",
         subText: "Follow us and join the conversation",
         link: "/socials",
+      },
+      {
+        subIcon: MailIcon,
+        subHeading: "Influencer",
+        subText: "Influencers email us directly",
       },
       {
         subIcon: LifeBuoy,
