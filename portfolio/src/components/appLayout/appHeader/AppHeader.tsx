@@ -2,24 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { navData, NAV_LINKS } from "@/data/Navigation.data";
 import { isNavLinkActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
+import * as NavigationMenu from "@radix-ui/react-navigation-menu";
 
 const CAPSULE =
   "bg-white backdrop-blur-2xl rounded-full border border-foreground/[0.08] shadow-[0_8px_40px_rgba(0,0,0,0.08)]";
 
-const INDICATOR_SPRING = { 
-  type: "spring", 
-  stiffness: 300, 
-  damping: 30, 
-  mass: 0.6 
+const INDICATOR_SPRING = {
+  type: "spring",
+  stiffness: 300,
+  damping: 30,
+  mass: 0.6
 } as const;
 
 export function AppHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const isSignInPage = pathname === "/sign-in";
 
   return (
@@ -34,31 +37,100 @@ export function AppHeader() {
               alt="TechBinaryz"
               width={200}
               height={200}
-              priority
               className="w-28 h-7 md:w-40 md:h-10 object-contain"
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 bg-muted-brand rounded-full border border-white/5 px-1.5 py-1.5 shadow-inner">
-            {navData.map(({ navOp, link }) => {
-              const isActive = pathname === link;
-              return (
-                <Link
-                  key={navOp}
-                  href={link ?? "#"}
-                  className={cn(
-                    "px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-300",
-                    isActive
-                      ? "bg-secondary-brand text-white"
-                      : "text-slate-400 hover:text-black hover:bg-white/40 hover:border-white/60"
-                  )}
-                >
-                  {navOp}
-                </Link>
-              );
-            })}
-          </nav>
+          <NavigationMenu.Root delayDuration={0} className="hidden lg:flex relative z-50">
+            <NavigationMenu.List className="flex items-center gap-1 rounded-full border border-white/5 px-1.5 py-1.5 shadow-inner">
+              {navData.map(({ navOp, icon: Icon, link, subOp }) => {
+                const isActive = pathname === link;
+                return (
+                  <NavigationMenu.Item key={navOp} className="relative">
+                    {subOp ? (
+                      <>
+                        <NavigationMenu.Trigger
+                          onClick={() => router.push(link ?? "#")}
+                          className={cn(
+                            "group flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-300 cursor-pointer select-none outline-none",
+                            "hover:bg-white/10 data-[state=open]:bg-white/10",
+                            isActive && "bg-white/10"
+                          )}
+                        >
+                          {Icon && <Icon className="size-4 shrink-0" />}
+                          {navOp}
+                          <ChevronDown className="size-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                        </NavigationMenu.Trigger>
+
+                        <NavigationMenu.Content className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-auto min-w-64 rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl shadow-xl p-2 origin-top transition-all duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-2">
+                          {(() => {
+                            const withIcon = subOp.filter(s => s.subIcon);
+                            const plain = subOp.filter(s => !s.subIcon);
+                            return (
+                              <>
+                                {withIcon.map((item) => {
+                                  const SubIcon = item.subIcon!;
+                                  return (
+                                    <NavigationMenu.Link asChild key={item.subHeading}>
+                                      <Link
+                                        href={item.link ?? "#"}
+                                        className="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-black/5 transition-colors group"
+                                      >
+                                        <span className="mt-0.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors">
+                                          <SubIcon className="size-5" />
+                                        </span>
+                                        <span className="flex flex-col min-w-0">
+                                          <span className="text-sm font-semibold text-foreground whitespace-nowrap">{item.subHeading}</span>
+                                          {item.subText && (
+                                            <span className="text-xs text-muted-foreground leading-snug mt-0.5">{item.subText}</span>
+                                          )}
+                                        </span>
+                                      </Link>
+                                    </NavigationMenu.Link>
+                                  );
+                                })}
+                                {withIcon.length > 0 && plain.length > 0 && (
+                                  <div className="my-1.5 h-px bg-black/8 mx-2" />
+                                )}
+                                {plain.map((item) => (
+                                  <NavigationMenu.Link asChild key={item.subHeading}>
+                                    <Link
+                                      href={item.link ?? "#"}
+                                      className="flex flex-col px-3 py-2 rounded-xl hover:bg-black/5 transition-colors"
+                                    >
+                                      <span className="text-sm font-medium text-foreground whitespace-nowrap">{item.subHeading}</span>
+                                      {item.subText && (
+                                        <span className="text-xs text-muted-foreground leading-snug mt-0.5">{item.subText}</span>
+                                      )}
+                                    </Link>
+                                  </NavigationMenu.Link>
+                                ))}
+                              </>
+                            );
+                          })()}
+                        </NavigationMenu.Content>
+                      </>
+                    ) : (
+                      <NavigationMenu.Link asChild>
+                        <Link
+                          href={link ?? "#"}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full border border-transparent transition-all duration-300",
+                            "hover:bg-white/10",
+                            isActive && "bg-white/10"
+                          )}
+                        >
+                          {Icon && <Icon className="size-4 shrink-0" />}
+                          {navOp}
+                        </Link>
+                      </NavigationMenu.Link>
+                    )}
+                  </NavigationMenu.Item>
+                );
+              })}
+            </NavigationMenu.List>
+          </NavigationMenu.Root>
 
           {/* Sign In */}
           {!isSignInPage && (
@@ -110,10 +182,10 @@ export function AppHeader() {
                       className="absolute inset-0 rounded-full bg-foreground/8"
                     />
                   )}
-                  <Icon 
-                    className="relative size-5 transition-all duration-300 ease-out" 
-                    strokeWidth={active ? 2.25 : 1.75} 
-                    aria-hidden="true" 
+                  <Icon
+                    className="relative size-5 transition-all duration-300 ease-out"
+                    strokeWidth={active ? 2.25 : 1.75}
+                    aria-hidden="true"
                   />
                   <span className="relative">{link.label}</span>
                 </Link>
