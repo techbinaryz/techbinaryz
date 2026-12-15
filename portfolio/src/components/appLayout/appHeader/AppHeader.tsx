@@ -89,7 +89,7 @@ export function AppHeader() {
 
           {/* Desktop Navigation */}
           <NavigationMenu.Root delayDuration={0} className="hidden lg:flex relative z-50">
-            <NavigationMenu.List className="flex items-center gap-1 rounded-full border border-white/5 px-1.5 py-1.5 shadow-inner">
+            <NavigationMenu.List className="flex items-center gap-1 px-1.5 py-1.5">
               {navData.map(({ navOp, icon: Icon, link, subOp, dropdownFooter }) => {
                 const isActive = pathname === link;
                 return (
@@ -109,7 +109,7 @@ export function AppHeader() {
                           <ChevronDown className="size-3.5 shrink-0 transition-transform duration-200" />
                         </NavigationMenu.Trigger>
 
-                        <NavigationMenu.Content className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-auto min-w-80 rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl shadow-xl p-3 origin-top transition-all duration-150 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-2">
+                        <NavigationMenu.Content className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-auto min-w-80 rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl p-3 origin-top transition-all duration-150 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-2">
                           {(() => {
                             const withIcon = subOp.filter(s => s.subIcon);
                             const plain = subOp.filter(s => !s.subIcon);

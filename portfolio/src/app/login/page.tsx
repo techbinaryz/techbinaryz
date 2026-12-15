@@ -1,5 +1,4 @@
 import LoginForm from '@/components/global/Login'
-import React from 'react'
 
 export default function page() {
     return (
