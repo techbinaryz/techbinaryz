@@ -1,4 +1,4 @@
-import { Home, LayoutGrid, Users, Mail, BriefcaseBusiness, Briefcase, GraduationCap, UserSearch, Share2, LifeBuoy, Layers, UserRoundCheck, Handshake, UserRound, TrendingUp, Sparkles, PenLine, UserCog, type LucideIcon } from "lucide-react";
+import { Home, LayoutGrid, Users, Mail, BriefcaseBusiness, Briefcase, GraduationCap, UserSearch, Share2, LifeBuoy, Layers, UserRoundCheck, Handshake, UserRound, TrendingUp, Sparkles, PenLine, UserCog, BookOpen, type LucideIcon } from "lucide-react";
 
 type subOpTypes = {
   subImgUrl?: string;
@@ -8,11 +8,27 @@ type subOpTypes = {
   link?: string;
 };
 
+type DropdownFooterSocials = {
+  type: "socials";
+  label: string;
+  links: { icon: string; href: string; label: string }[];
+};
+
+type DropdownFooterCta = {
+  type: "cta";
+  icon: LucideIcon;
+  label: string;
+  href: string;
+};
+
+type DropdownFooter = DropdownFooterSocials | DropdownFooterCta;
+
 type navDataTypes = {
   navOp: string;
   icon?: LucideIcon;
   subOp?: subOpTypes[];
   link?: string;
+  dropdownFooter?: DropdownFooter;
 };
 
 export const navData: navDataTypes[] = [
@@ -24,19 +40,16 @@ export const navData: navDataTypes[] = [
       {
         subIcon: UserRound,
         subHeading: "Following",
-        subText: "Updates from people you follow",
         link: "/#following",
       },
       {
         subIcon: TrendingUp,
         subHeading: "Popular",
-        subText: "What the community is loving right now",
         link: "/#popular",
       },
       {
         subIcon: Sparkles,
         subHeading: "New and Noteworthy",
-        subText: "Fresh picks worth your attention",
         link: "/#new-and-noteworthy",
       },
       {
@@ -55,6 +68,18 @@ export const navData: navDataTypes[] = [
         link: "/#mobile",
       },
     ],
+    dropdownFooter: {
+      type: "socials",
+      label: "Follow Us",
+      links: [
+        { icon: "instagram", href: "https://instagram.com/techbinaryz", label: "Instagram" },
+        { icon: "x", href: "https://x.com/techbinaryz", label: "X (Twitter)" },
+        { icon: "pinterest", href: "https://pinterest.com/techbinaryz", label: "Pinterest" },
+        { icon: "youtube", href: "https://youtube.com/@techbinaryz", label: "YouTube" },
+        { icon: "tiktok", href: "https://tiktok.com/@techbinaryz", label: "TikTok" },
+        { icon: "threads", href: "https://threads.net/@techbinaryz", label: "Threads" },
+      ],
+    },
   },
   {
     navOp: "Products",
@@ -80,6 +105,12 @@ export const navData: navDataTypes[] = [
         subText: "Human resource management system",
       },
     ],
+    dropdownFooter: {
+      type: "cta",
+      icon: BookOpen,
+      label: "Explore all our products",
+      href: "/products",
+    },
   },
   {
     navOp: "About Us",
@@ -111,6 +142,12 @@ export const navData: navDataTypes[] = [
         link: "/about-us/collaborations",
       },
     ],
+    dropdownFooter: {
+      type: "cta",
+      icon: BookOpen,
+      label: "Learn more about TechBinaryz",
+      href: "/about-us",
+    },
   },
   {
     navOp: "Get Hired",
@@ -136,6 +173,12 @@ export const navData: navDataTypes[] = [
         link: "/get-hired/job-roles",
       },
     ],
+    dropdownFooter: {
+      type: "cta",
+      icon: BookOpen,
+      label: "Learn more about getting hired",
+      href: "/get-hired",
+    },
   },
   {
     navOp: "Community",
@@ -161,6 +204,18 @@ export const navData: navDataTypes[] = [
         link: "/community/help-centre",
       },
     ],
+    dropdownFooter: {
+      type: "socials",
+      label: "Follow Us",
+      links: [
+        { icon: "instagram", href: "https://instagram.com/techbinaryz", label: "Instagram" },
+        { icon: "x", href: "https://x.com/techbinaryz", label: "X (Twitter)" },
+        { icon: "pinterest", href: "https://pinterest.com/techbinaryz", label: "Pinterest" },
+        { icon: "youtube", href: "https://youtube.com/@techbinaryz", label: "YouTube" },
+        { icon: "tiktok", href: "https://tiktok.com/@techbinaryz", label: "TikTok" },
+        { icon: "threads", href: "https://threads.net/@techbinaryz", label: "Threads" },
+      ],
+    },
   },
 ];
 

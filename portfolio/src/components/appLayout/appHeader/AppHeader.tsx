@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import { navData, NAV_LINKS } from "@/data/Navigation.data";
 import { isNavLinkActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import * as NavigationMenu from "@radix-ui/react-navigation-menu";
 
 const CAPSULE =
@@ -19,6 +19,52 @@ const INDICATOR_SPRING = {
   damping: 30,
   mass: 0.6
 } as const;
+
+// Social platform SVG icons (brands not in lucide-react)
+function SocialIcon({ name, className }: { name: string; className?: string }) {
+  switch (name) {
+    case "instagram":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "x":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.741l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+        </svg>
+      );
+    case "pinterest":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0Z" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z" />
+        </svg>
+      );
+    case "tiktok":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z" />
+        </svg>
+      );
+    case "threads":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.583-1.313-.879-2.379-.883h-.005c-.816 0-1.515.228-2.079.677-.5.4-.898.976-1.168 1.698l-1.9-.701c.342-.935.863-1.72 1.548-2.333.84-.752 1.945-1.167 3.19-1.202h.012c1.57.006 2.834.496 3.754 1.455.898.936 1.397 2.273 1.483 3.974 1.113.667 1.956 1.558 2.498 2.643.853 1.729.868 4.202-.79 5.834-1.828 1.792-4.078 2.608-7.214 2.627Z" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
 
 export function AppHeader() {
   const pathname = usePathname();
@@ -44,7 +90,7 @@ export function AppHeader() {
           {/* Desktop Navigation */}
           <NavigationMenu.Root delayDuration={0} className="hidden lg:flex relative z-50">
             <NavigationMenu.List className="flex items-center gap-1 rounded-full border border-white/5 px-1.5 py-1.5 shadow-inner">
-              {navData.map(({ navOp, icon: Icon, link, subOp }) => {
+              {navData.map(({ navOp, icon: Icon, link, subOp, dropdownFooter }) => {
                 const isActive = pathname === link;
                 return (
                   <NavigationMenu.Item key={navOp} className="relative">
@@ -60,10 +106,10 @@ export function AppHeader() {
                         >
                           {Icon && <Icon className="size-4 shrink-0" />}
                           {navOp}
-                          <ChevronDown className="size-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                          <ChevronDown className="size-3.5 shrink-0 transition-transform duration-200" />
                         </NavigationMenu.Trigger>
 
-                        <NavigationMenu.Content className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-auto min-w-64 rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl shadow-xl p-2 origin-top transition-all duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-2">
+                        <NavigationMenu.Content className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-auto min-w-80 rounded-2xl border border-black/8 bg-white/95 backdrop-blur-xl shadow-xl p-3 origin-top transition-all duration-150 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-top-2">
                           {(() => {
                             const withIcon = subOp.filter(s => s.subIcon);
                             const plain = subOp.filter(s => !s.subIcon);
@@ -75,7 +121,7 @@ export function AppHeader() {
                                     <NavigationMenu.Link asChild key={item.subHeading}>
                                       <Link
                                         href={item.link ?? "#"}
-                                        className="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-black/5 transition-colors group"
+                                        className="flex items-start gap-3 px-3 py-3.5 rounded-xl hover:bg-black/5 transition-colors group"
                                       >
                                         <span className="mt-0.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors">
                                           <SubIcon className="size-5" />
@@ -91,13 +137,13 @@ export function AppHeader() {
                                   );
                                 })}
                                 {withIcon.length > 0 && plain.length > 0 && (
-                                  <div className="my-1.5 h-px bg-black/8 mx-2" />
+                                  <div className="my-2 h-px bg-black/8 mx-2" />
                                 )}
                                 {plain.map((item) => (
                                   <NavigationMenu.Link asChild key={item.subHeading}>
                                     <Link
                                       href={item.link ?? "#"}
-                                      className="flex flex-col px-3 py-2 rounded-xl hover:bg-black/5 transition-colors"
+                                      className="flex flex-col px-3 py-3 rounded-xl hover:bg-black/5 transition-colors"
                                     >
                                       <span className="text-sm font-medium text-foreground whitespace-nowrap">{item.subHeading}</span>
                                       {item.subText && (
@@ -106,6 +152,45 @@ export function AppHeader() {
                                     </Link>
                                   </NavigationMenu.Link>
                                 ))}
+
+                                {/* Dropdown footer */}
+                                {dropdownFooter && (
+                                  <>
+                                    <div className="mt-2 mx-2 h-px bg-black/8" />
+                                    {dropdownFooter.type === "socials" ? (
+                                      <div className="flex items-center gap-3 px-3 py-3">
+                                        <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">{dropdownFooter.label}</span>
+                                        <div className="flex items-center gap-3.5">
+                                          {dropdownFooter.links.map((social: { icon: string; href: string; label: string }) => (
+                                            <a
+                                              key={social.icon}
+                                              href={social.href}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              aria-label={social.label}
+                                              className="text-muted-foreground hover:text-foreground transition-colors"
+                                            >
+                                              <SocialIcon name={social.icon} className="size-4.5" />
+                                            </a>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <NavigationMenu.Link asChild>
+                                        <Link
+                                          href={dropdownFooter.href}
+                                          className="flex items-center gap-2.5 px-3 py-3 rounded-xl hover:bg-black/5 transition-colors group"
+                                        >
+                                          <dropdownFooter.icon className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+                                          <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors whitespace-nowrap">
+                                            {dropdownFooter.label}
+                                            <ChevronRight className="inline-block ml-1.5 size-5 align-middle" />
+                                          </span>
+                                        </Link>
+                                      </NavigationMenu.Link>
+                                    )}
+                                  </>
+                                )}
                               </>
                             );
                           })()}
