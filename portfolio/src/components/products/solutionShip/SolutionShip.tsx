@@ -8,7 +8,7 @@ import FeatureCard from "./components/FeatureCard";
 export default function SolutionShip() {
   return (
     <section className="bg-primary-foreground px-6 py-20 md:py-28">
-      <div className="mx-auto max-w-5xl">
+      <div className="xl:max-w-5xl mx-auto">
 
         {/* Top badges */}
         <div className="flex items-center gap-3 mb-8">
@@ -24,7 +24,7 @@ export default function SolutionShip() {
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-14">
           <h2 className="text-4xl md:text-5xl   max-w-xs">
             Data-driven property
-            <em className="font-normal not-italic" style={{ fontFamily: "Georgia, serif", fontStyle: "italic" }}>
+            <em className="font-normal not-italic ml-3" style={{ fontFamily: "Georgia, serif", fontStyle: "italic" }}>
               insights
             </em>
           </h2>
