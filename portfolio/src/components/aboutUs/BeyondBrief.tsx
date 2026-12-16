@@ -9,7 +9,7 @@ export default function BeyondBrief() {
   return (
     <section className="py-25 flex flex-col w-full items-center justify-center text-center px-6 md:px-20 bg-linear-to-b from-primary via-primary to-tertiary">
       <div className="2xl:max-w-7xl">
-        <div className="max-w-3xl mx-auto">
+        {/* <div className="max-w-3xl mx-auto">
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-base-brand">
             {promptData.heading}
           </h1>
@@ -19,7 +19,6 @@ export default function BeyondBrief() {
           </p>
         </div>
 
-        {/* Buttons */}
         <div className="mt-8 flex flex-col lg:flex-row md:flex-row justify-center items-center gap-4">
           <Button
             asChild
@@ -40,10 +39,10 @@ export default function BeyondBrief() {
               {promptData.secondaryAction.label}
             </span>
           </Button>
-        </div>
+        </div> */}
 
         {/* Company Logos */}
-        <div className="mt-16">
+        {/* <div className="mt-16">
           <p className="mb-6 text-center text-base-foreground text-lg font-medium">
             {promptData.trustedLabel}
           </p>
@@ -69,7 +68,9 @@ export default function BeyondBrief() {
               )
             )}
           </div>
-        </div>
+        </div> */}
+
+
       </div>
     </section>
   );
