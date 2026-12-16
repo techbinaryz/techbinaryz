@@ -8,7 +8,7 @@ export default function FeatureCard() {
                 return f.highlight ? (
                     <div
                         key={f.title}
-                        className="rounded-2xl bg-zinc-800 text-white p-5"
+                        className="rounded-2xl bg-zinc-800 text-white p-5 md:min-w-130"
                     >
                         <div className="flex items-center gap-3 mb-7">
                             {Icon && (
@@ -24,7 +24,7 @@ export default function FeatureCard() {
                     </div>
                 ) : (
                     <div key={f.title}>
-                        <div className="flex items-center gap-2.5 mb-5">
+                        <div className="flex items-center gap-2.5 mb-5 mx-8">
                             <span className="text-md font-semibold text-gray-500 tabular-nums">
                                 {f.number}
                             </span>
@@ -32,7 +32,7 @@ export default function FeatureCard() {
                                 {f.title}
                             </h3>
                         </div>
-                        <p className="text-xs text-zinc-500 leading-normal">
+                        <p className="text-xs text-zinc-500 leading-normal  mx-8">
                             {f.description}
                         </p>
                     </div>

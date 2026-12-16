@@ -8,7 +8,7 @@ import FeatureCard from "./components/FeatureCard";
 export default function SolutionShip() {
   return (
     <section className="bg-primary-foreground px-6 py-20 md:py-28">
-      <div className="xl:max-w-5xl mx-auto">
+      <div className="xl:max-w-6xl mx-auto">
 
         {/* Top badges */}
         <div className="flex items-center gap-3 mb-8">
@@ -38,10 +38,10 @@ export default function SolutionShip() {
 
         {/* Main card */}
         <div className="rounded-3xl bg-white border border-black/6 shadow-sm overflow-hidden">
-          <div className="grid md:grid-cols-2">
+          <div className="grid md:grid-cols-2 p-3 gap-8 ">
 
             {/* Left — feature list */}
-            <div className="p-6 md:p-10 flex flex-col gap-6">
+            <div className="flex flex-col gap-6 py-10">
               <FeatureCard />
             </div>
 
