@@ -47,9 +47,9 @@ export const keyData = {
 
 // ─── Tools / Services Showcase ────────────────────────────────────────────────
 export const servicesData = {
-  heading: "The Full Stack of Our Services",
+  heading: "The Full Stack of Our Services are Listed",
   subheading:
-    "Whether you need a standalone module or an end-to-end platform, we have the capability to deliver it.",
+    "Whether you need an end-to-end platform, we have the capability to deliver it.",
   badges: [
     { icon: Globe, label: "Web Platforms" },
     { icon: Smartphone, label: "Mobile Apps" },
@@ -60,7 +60,8 @@ export const servicesData = {
   bottomHeading: "The fastest way to ship your next product",
   // bottomSubheading:
   //   "We handle architecture, development, and delivery so your team can stay focused on the business.",
-  cta: "Start a Project",
+  stat: "343 portfolios are listed so far.",
+  cta: "Submit the query",
   ctaHref: "/contact-us",
 };
 
