@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { servicesData } from "@/data/Home.data";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function ServiceStack() {
   const [email, setEmail] = useState("");
@@ -30,12 +30,11 @@ export default function ServiceStack() {
           <div className="mt-8 flex items-center gap-4 flex-wrap">
             <Button
               asChild
-              size="lg"
-              className="bg-base-brand text-white hover:bg-base-brand/90 rounded-full p-6 font-semibold gap-2 md:min-w-60"
+              className="rounded-full bg-base-brand text-white hover:bg-base-brand/90 px-6 font-semibold gap-2"
             >
-              <Link href={servicesData.ctaHref}>
-                {servicesData.cta}
-                <ChevronRight className="size-4" />
+              <Link href="/contact-us">
+                Create your account
+                <ArrowRight className="size-4" />
               </Link>
             </Button>
 
