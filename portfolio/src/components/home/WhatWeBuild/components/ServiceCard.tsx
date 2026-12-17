@@ -52,7 +52,7 @@ export default function ServiceCard({
 
             {/* Icon + name + category */}
             <div className="flex items-center gap-3">
-                <div className="shrink-0 size-10 rounded-lg bg-tertiary-brand-renew flex items-center justify-center">
+                <div className="shrink-0 size-10 rounded-lg bg-base-brand flex items-center justify-center">
                     {isImageUrl(service.icon) ? (
                         <Image
                             src={service.icon!}
