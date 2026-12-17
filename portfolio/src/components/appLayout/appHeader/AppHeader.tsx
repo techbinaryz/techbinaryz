@@ -193,7 +193,7 @@ export function AppHeader() {
     <>
       {/* Top Header */}
       <header className="fixed top-0 right-0 left-0 z-50 w-full bg-white/60 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 md:h-20">
+        <div className="mx-auto flex h-16 w-full xl:max-w-6xl items-center justify-between px-4 md:h-20">
           {/* Logo */}
           <Link href="/" className="flex items-center">
             <Image
