@@ -1,24 +1,37 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { useFAQs } from "@/api/user/faq.query";
 
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  return (
+    <div className="flex flex-col gap-2 py-6 border-b border-slate-200">
+      <p className="font-semibold text-base-brand text-sm leading-snug">{question}</p>
+      <p className="text-sm text-base-foreground/70 leading-relaxed">{answer}</p>
+    </div>
+  );
+}
+
 function FaqSkeletonList() {
   return (
-    <div className="w-full space-y-4 max-w-xl mx-auto">
-      {[0, 1, 2, 3].map((n) => (
-        <div key={n} className="animate-pulse space-y-2 pb-4 border-b border-slate-700">
-          <div className="h-5 w-2/3 rounded bg-slate-700/60" />
-          <div className="h-4 w-5/6 rounded bg-slate-700/40" />
-        </div>
-      ))}
+    <div className="flex gap-10">
+      <div className="flex-1 flex flex-col">
+        {[0, 1, 2].map((n) => (
+          <div key={n} className="animate-pulse flex flex-col gap-2 py-6 border-b border-slate-200">
+            <div className="h-5 w-2/3 rounded bg-slate-200" />
+            <div className="h-4 w-full rounded bg-slate-100" />
+            <div className="h-4 w-5/6 rounded bg-slate-100" />
+          </div>
+        ))}
+      </div>
+      <div className="flex-1 flex flex-col">
+        {[0, 1, 2].map((n) => (
+          <div key={n} className="animate-pulse flex flex-col gap-2 py-6 border-b border-slate-200">
+            <div className="h-5 w-1/2 rounded bg-slate-200" />
+            <div className="h-4 w-5/6 rounded bg-slate-100" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -27,26 +40,21 @@ export default function FAQ() {
   const { data, isLoading, isError, error, refetch } = useFAQs();
   const faqs = data?.data ?? [];
 
-  // First item stays open by default once data arrives
-  const [openItem, setOpenItem] = useState<string>("");
+  const mid = Math.ceil(faqs.length / 2);
+  const leftCol = faqs.slice(0, mid);
+  const rightCol = faqs.slice(mid);
 
   return (
-    <section className="w-full bg-primary-foreground py-20 px-5">
-      <div className="2xl:max-w-7xl mx-auto">
-        {/* Heading */}
-        <div className="text-center mb-12">
-          <h2 className="text-[44px] text-base-brand font-bold">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-base-foreground text-[16px] mt-4">
-            Answered all frequently asked questions, Still confused?
-            <br />
-            Feel free to contact us
-          </p>
-        </div>
+    <section className="w-full bg-white py-20 px-5 border-t border-slate-200">
+      <div className="xl:max-w-6xl mx-auto">
 
         {/* Loading State */}
-        {isLoading && <FaqSkeletonList />}
+        {isLoading && (
+          <div className="flex flex-col lg:flex-row gap-16 lg:gap-32">
+            <h2 className="text-4xl font-bold text-base-brand shrink-0 lg:w-48">Questions</h2>
+            <div className="flex-1"><FaqSkeletonList /></div>
+          </div>
+        )}
 
         {/* Error State */}
         {isError && (
@@ -54,11 +62,7 @@ export default function FAQ() {
             <p className="text-base-foreground">
               {error instanceof Error ? error.message : "Failed to load FAQs"}
             </p>
-            <Button
-              variant="outline"
-              className="mt-4 cursor-pointer"
-              onClick={() => refetch()}
-            >
+            <Button variant="outline" className="mt-4 cursor-pointer" onClick={() => refetch()}>
               Retry
             </Button>
           </div>
@@ -67,36 +71,32 @@ export default function FAQ() {
         {/* Empty State */}
         {!isLoading && !isError && faqs.length === 0 && (
           <p className="text-center text-base-foreground py-8">
-            No questions yet. Reach out via the Contact Us page and ask us
-            anything.
+            No questions yet. Reach out via the Contact Us page and ask us anything.
           </p>
         )}
 
-        {/* FAQ Accordion */}
+        {/* FAQ */}
         {!isLoading && !isError && faqs.length > 0 && (
-          <Accordion
-            collapsible
-            type="single"
-            value={openItem || faqs[0]._id}
-            onValueChange={setOpenItem}
-            className="w-full space-y-4 max-w-xl mx-auto"
-          >
-            {faqs.map((item) => (
-              <AccordionItem
-                key={item._id}
-                value={item._id}
-                className="border-b border-slate-700"
-              >
-                <AccordionTrigger className="group flex items-center justify-between hover:no-underline [&>svg]:hidden">
-                  <span className="text-base-brand">{item.question}</span>
-                </AccordionTrigger>
-                <AccordionContent className="text-slate-400 leading-relaxed text-[15px]">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <div className="flex flex-col lg:flex-row gap-16 lg:gap-32">
+            {/* Left: title */}
+            <h2 className="text-4xl font-bold text-base-brand shrink-0 lg:w-48">Questions</h2>
+
+            {/* Right: two independent columns */}
+            <div className="flex-1 flex flex-col md:flex-row gap-x-10">
+              <div className="flex-1 flex flex-col border-t border-slate-200">
+                {leftCol.map((item) => (
+                  <FaqItem key={item._id} question={item.question} answer={item.answer} />
+                ))}
+              </div>
+              <div className="flex-1 flex flex-col border-t border-slate-200">
+                {rightCol.map((item) => (
+                  <FaqItem key={item._id} question={item.question} answer={item.answer} />
+                ))}
+              </div>
+            </div>
+          </div>
         )}
+
       </div>
     </section>
   );
