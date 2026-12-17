@@ -38,7 +38,7 @@ export default function SolutionShip() {
 
         {/* Main card */}
         <div className="rounded-3xl bg-white border border-black/6 shadow-sm overflow-hidden">
-          <div className="grid md:grid-cols-2 p-3 gap-8 ">
+          <div className="grid md:grid-cols-2 p-3 gap-20 ">
 
             {/* Left — feature list */}
             <div className="flex flex-col gap-6 py-10">
@@ -46,7 +46,7 @@ export default function SolutionShip() {
             </div>
 
             {/* Right — chart widget */}
-            <div className="flex items-center justify-center p-8 md:p-10 bg-linear-to-br from-purple-100 via-pink-50 to-blue-100 min-h-72 rounded-2xl m-2 md:-ml-6">
+            <div className="flex items-center justify-center p-8 md:p-10 bg-linear-to-br from-purple-100 via-pink-50 to-blue-100 min-h-72 rounded-2xl  md:-ml-6">
               <RevenueCard />
             </div>
 
