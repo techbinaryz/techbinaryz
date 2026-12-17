@@ -1,4 +1,4 @@
-import WhatWeBuild from "@/components/home/WhatWeBuild";
+import WhatWeBuild from "@/components/home/WhatWeBuild/WhatWeBuild";
 import FAQ from "@/components/home/FAQ";
 import ServiceStack from "@/components/home/ServiceStack";
 import BusinessTechnology from "@/components/home/BusinessTechnology";
